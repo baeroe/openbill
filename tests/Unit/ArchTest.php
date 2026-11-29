@@ -181,6 +181,8 @@ it('never writes models in api resources, state providers/processors, api contro
 
 it('sees templates of recurring documents only at the allowed places (spec 5.1, CLAUDE.md)', function () {
     $allowed = [
+        'Actions/CreateRecurringDocument.php', // a template may be the source of a new plan
+        'Actions/DeleteCustomer.php', // deletes the customer's recurring documents
         'Actions/DeleteTemplate.php', // template in use?
         'Actions/RenderPreview.php', // editor preview of a template
         'Actions/SaveCustomer.php', // removed contacts on drafts and templates

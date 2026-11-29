@@ -24,7 +24,7 @@ it('keeps null values and empty objects in every operation of every resource', f
         }
     }
 
-    expect(count($checked))->toBeGreaterThan(40);
+    expect(count($checked))->toBeGreaterThan(48);
 });
 
 it('answers null fields of field definitions, document types and the organization', function () {

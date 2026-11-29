@@ -87,6 +87,7 @@ Pfade gibt es in zwei Formen. Die **Validierung** nutzt die Stelle in der Anfrag
 | Dokumente | `GET/POST /api/documents` (`?type= &status= &customer_id= &q= &date_from= &date_to= &sort=`), `GET/PATCH/DELETE /api/documents/{id}` |
 | Dokument-Aktionen | `POST /api/documents/{id}/finalize`, `…/status` (`{"status": "accepted"}`), `…/convert` (`{"type": "invoice"}`), `…/cancel`, `…/duplicate` |
 | Downloads | `GET /api/documents/{id}/pdf` (`?inline=1`), `GET /api/documents/{id}/xml` |
+| Wiederkehrende Dokumente | `GET/POST /api/recurring-documents` (`?customer_id= &type=`), `GET/PATCH/DELETE /api/recurring-documents/{id}`, `POST …/{id}/pause`, `…/resume`, `…/generate` (siehe [unten](#wiederkehrende-dokumente)) |
 | Positionsvorschläge | `GET /api/position-suggestions` (`?q= &limit=`) |
 | Eigene Felder | `GET/POST /api/field-definitions` (`?scope= &doc_type=`), `GET/PATCH/DELETE /api/field-definitions/{id}` |
 | Steuersätze, Einheiten | `GET/POST /api/tax-rates`, `/api/units` (`?include_archived=1`), `GET/PATCH/DELETE …/{id}` – `DELETE` archiviert |
@@ -177,6 +178,24 @@ curl -s "${H[@]}" -X POST "$OPENBILL_URL/api/documents/$CANCELLATION/finalize" |
 Eine Gruppe mit `"title": null` enthält lose Positionen (ohne Überschrift und Zwischensumme). `kind` ist `item`, `text` oder `optional` (nur in Angeboten). Ein abgeschlossenes Dokument antwortet mit `409 document_locked`.
 
 Der Rabatt einer Position ist `discount_type` (`percent` oder `amount`; `null` oder weggelassen: keiner) mit `discount_value` als String mit höchstens zwei Nachkommastellen: `"10"` zieht 10 % vom Zeilenbetrag ab, `"100"` macht die Zeile kostenlos, `{"discount_type": "amount", "discount_value": "50.00"}` zieht 50 Euro ab. Ein Prozentsatz über 100, ein negativer Wert oder ein Typ ohne Wert wird mit `422` an `groups.<g>.positions.<p>.discount_value` beantwortet; ein fester Betrag über dem Zeilenbetrag ist ein Issue (`discount_exceeds_line` an `positions.<id>.discount`), das das Abschließen verhindert. Textzeilen behalten nie einen Rabatt. In `totals.lines` hat jede Position `before_discount` (Menge × Einzelpreis), `discount` und `net` (= `before_discount` − `discount`); der Rabatt hat das Vorzeichen der Zeile, im Storno ist er also negativ.
+
+## Wiederkehrende Dokumente
+
+Ein wiederkehrendes Dokument ist ein Plan, der aus seiner Vorlage zu festen Terminen normale Entwürfe erzeugt. `POST /api/recurring-documents` legt einen Plan entweder mit einer neuen Vorlage an (`type`: `offer`, `confirmation`, `invoice` oder `text`; `customer_id` optional) oder als Kopie eines beliebigen Dokuments außer einem Storno (`from_document_id`, auch einer anderen Vorlage), dazu die Plan-Felder:
+
+```json
+{"name": "Monitoring", "type": "invoice", "customer_id": "01J…",
+ "interval_months": 1, "timing": "advance", "start_on": "2026-12-01", "end_on": null}
+```
+
+`interval_months` ist 1–24, `timing` ist `advance` (vorschüssig: der Zeitraum beginnt am Termin) oder `arrears` (nachträglich: der Zeitraum endet am Tag vor dem Termin), `end_on` ist der letzte mögliche Termin (inklusive). Die Antwort (auch von `GET`) enthält zusätzlich `template_document_id`, `type` und `customer` (`{id, number, name}`) der Vorlage, `next_run_on` (`null`: beendet), `paused`, `last_run_at`, `last_error`, `generated_count` und `next_runs`: die nächsten drei Termine mit ihrem Zeitraum (`{run_on, period_start, period_end}`).
+
+Die Vorlage ist ein ausgeblendetes Dokument: Sie erscheint nie in `GET /api/documents` und lässt sich nicht abschließen. Ihren Inhalt (Kunde, Texte, Positionen, Platzhalter `{month}`, `{year}`, `{period}`) liest und ändert man mit `GET|PATCH /api/documents/{template_document_id}`; `DELETE` dort antwortet mit `409 template_delete_via_plan`.
+
+- `PATCH /api/recurring-documents/{id}` ändert `name` und `end_on` jederzeit, `start_on`, `interval_months` und `timing` nur, bis der erste Entwurf erzeugt ist, danach `409 recurring_schedule_locked`.
+- `POST …/{id}/pause` und `…/resume`: Ein fortgesetzter Plan macht mit dem ersten Termin ab heute weiter, pausierte Zeiträume werden nicht nachgeholt.
+- `POST …/{id}/generate` erzeugt den Entwurf zu `next_run_on` sofort (auch einen künftigen), rückt den Plan zum nächsten Termin weiter und antwortet mit `201` und dem neuen Dokument. Ein pausierter oder beendeter Plan antwortet mit `409 recurring_inactive`.
+- `DELETE /api/recurring-documents/{id}` löscht den Plan und seine Vorlage; erzeugte Dokumente bleiben. Danach antwortet der Plan mit `404`.
 
 ## Vorschau
 

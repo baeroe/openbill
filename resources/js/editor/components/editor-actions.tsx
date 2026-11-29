@@ -120,7 +120,8 @@ export function EditorActions({ document, context, actions }: { document: Docume
                 description={`${t('editor.finalize_text', { number: context.next_number ?? '–' })}${document.type === 'invoice' ? ` ${t('editor.read_only_invoice')}` : ''}`}
                 confirmLabel={t('editor.finalize')}
             />
-            <RecurringDialog key={recurringSession} open={recurringOpen} onClose={() => setRecurringOpen(false)} source={{ documentId: document.id, name: recurringName }} />
+            {/* mounted only while open: it loads the customers, which no editor needs otherwise */}
+            {recurringOpen && <RecurringDialog key={recurringSession} open onClose={() => setRecurringOpen(false)} source={{ documentId: document.id, name: recurringName }} />}
             <ConfirmDialog
                 open={actions.cancelOpen}
                 onClose={actions.closeCancel}

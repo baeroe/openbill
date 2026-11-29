@@ -2,6 +2,7 @@
 
 namespace App\Rendering\Liquid;
 
+use App\Domain\Formatting\DisplayDate;
 use App\Rendering\NumberText;
 use App\Support\Text;
 use Brick\Math\BigDecimal;
@@ -76,7 +77,7 @@ final class OpenbillFilters extends FiltersProvider
             return (string) (new StandardFilters)->date($value, $format);
         }
 
-        return $this->env()->locale === 'de' ? $date->format('d.m.Y') : $date->format('M j, Y');
+        return DisplayDate::format($date, $this->env()->locale);
     }
 
     /** Line breaks → <br>. */

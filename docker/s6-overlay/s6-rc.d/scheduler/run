@@ -1,0 +1,6 @@
+#!/command/execlineb -P
+# Laravel scheduler (app:generate-recurring, routes/console.php). s6 starts services only after
+# /etc/entrypoint.d has finished, so the config cache with APP_KEY exists. Runs as the container user www-data.
+with-contenv
+cd /var/www/html
+php artisan schedule:work --no-interaction

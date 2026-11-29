@@ -86,9 +86,11 @@ Container kannst du jederzeit neu anlegen, die Volumes bleiben. `docker compose 
 
 ## Dienste
 
-- **openbill**: nginx und PHP-FPM auf Port `8080`, läuft als `www-data`; den Code im Image kann er nur lesen. Gilt als gesund, sobald Laravel `/up` für den Host aus `APP_URL` beantwortet.
+- **openbill**: nginx und PHP-FPM auf Port `8080`, läuft als `www-data`; den Code im Image kann er nur lesen. Gilt als gesund, sobald Laravel `/up` für den Host aus `APP_URL` beantwortet. Derselbe Container betreibt auch Laravels Scheduler (`php artisan schedule:work`, ein s6-Dienst neben nginx und PHP-FPM) für geplante Aufgaben wie wiederkehrende Dokumente; er startet nach den Startschritten, in der Compose-Datei ist nichts nachzutragen.
 - **mariadb**: nur für openbill erreichbar (internes Netz, kein veröffentlichter Port). Läuft mit `--log-bin-trust-function-creators=1`: Abgeschlossene Dokumente schützen Datenbank-Trigger, und Trigger anlegen braucht diesen Schalter (oder das SUPER-Recht), sobald Binärlogs eingeschaltet sind.
 - **gotenberg**: macht aus HTML ein PDF/A-3. Nur für openbill erreichbar und ohne Internetzugang. Templates können aus fremden Paketen kommen, deshalb führt Chromium kein JavaScript aus und lädt nur Gotenbergs eigene Arbeitsdateien und `data:`-URLs.
+
+Betreibst du openbill ohne dieses Image (eigener PHP-Server)? Dann starte den Scheduler selbst: per Cron-Eintrag `* * * * * cd /pfad/zu/openbill && php artisan schedule:run` oder dauerhaft mit `php artisan schedule:work`.
 
 ## Eigene MariaDB
 

@@ -73,6 +73,9 @@ USER root
 RUN install-php-extensions intl bcmath gd apcu
 # start-up: wait for the database, APP_KEY, migrations, built-in templates, owner, caches
 COPY --chmod=755 docker/entrypoint.d/ /etc/entrypoint.d/
+# s6 longrun "scheduler" (php artisan schedule:work) next to nginx and php-fpm, in the user bundle like them;
+# s6 starts it only after the entrypoint scripts, so it sees the config cache with APP_KEY
+COPY --chmod=755 docker/s6-overlay/ /etc/s6-overlay/
 WORKDIR /var/www/html
 
 # The code belongs to root and is read-only for PHP (www-data): a write bug in the app can't turn into code

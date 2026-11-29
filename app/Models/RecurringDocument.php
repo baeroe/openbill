@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Recurring\Schedule;
 use App\Enums\RecurringTiming;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
@@ -30,6 +31,17 @@ class RecurringDocument extends Model
             'paused_at' => 'immutable_datetime',
             'last_run_at' => 'immutable_datetime',
         ];
+    }
+
+    public function schedule(): Schedule
+    {
+        return new Schedule($this->start_on, $this->interval_months, $this->timing, $this->end_on);
+    }
+
+    /** Generates drafts: not paused, not ended, template still there. */
+    public function isActive(): bool
+    {
+        return $this->paused_at === null && $this->next_run_on !== null && $this->template_document_id !== null;
     }
 
     /** @return BelongsTo<Document, $this> */

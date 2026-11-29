@@ -13,6 +13,8 @@ The template is a hidden document: it does not appear in the document list, the 
 
 The page **Recurring** lists all plans with customer, type, interval, next run, state (active, paused, ended), the last error and how many documents were generated. Filter it by customer; click a plan to open its template.
 
+![The page Recurring with the monthly plan Monitoring for Hafenkontor Lindqvist](/screenshots/en/recurring.png)
+
 ## Interval and period
 
 A plan has:
@@ -48,6 +50,8 @@ The editor of a template shows the card **Recurrence** instead of **Finalize**: 
 - **Generate now:** creates the draft of the next run right away, also when it lies in the future (for example to send an invoice earlier). The plan then moves on to the run after it. A message links to the new draft.
 - **Pause** and **Resume**: a paused plan generates nothing. Resuming continues with the first run from today; **paused periods are not caught up**.
 - **Delete plan:** deletes the plan and its template after a confirmation. Generated documents stay as they are and show “template deleted”.
+
+![The editor of the template Monitoring with the card Recurrence](/screenshots/en/recurring-template.png)
 
 A generated draft shows a note above the form: “Generated from the template … for …” with a link to the template.
 

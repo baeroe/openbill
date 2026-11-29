@@ -5,6 +5,7 @@ namespace App\Mcp\Tools;
 use App\Exceptions\DomainActionException;
 use App\Http\Api\CurrentActor;
 use App\Mcp\ToolErrors;
+use App\Models\Document;
 use App\Support\Actor;
 use App\Support\Text;
 use Illuminate\Auth\AuthenticationException;
@@ -57,6 +58,20 @@ abstract class OpenbillTool extends Tool
 
         return $class::query()->find($id) ?? throw ValidationException::withMessages([
             $key => Text::t('mcp.not_found', ['what' => Text::t("mcp.what.{$what}"), 'id' => $id]),
+        ]);
+    }
+
+    /**
+     * The document in argument id, templates of recurring documents included (only get-document and update-document).
+     *
+     * @throws ValidationException
+     */
+    protected static function findDocumentOrTemplate(Request $request): Document
+    {
+        $id = (string) $request->validate(['id' => ['required', 'string', 'max:64']])['id'];
+
+        return Document::withTemplates()->find($id) ?? throw ValidationException::withMessages([
+            'id' => Text::t('mcp.not_found', ['what' => Text::t('mcp.what.document'), 'id' => $id]),
         ]);
     }
 

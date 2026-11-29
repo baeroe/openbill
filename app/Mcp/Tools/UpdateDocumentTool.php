@@ -6,7 +6,6 @@ use App\Actions\UpdateDraft;
 use App\ApiResource\DocumentResource;
 use App\Mcp\Output;
 use App\Mcp\Schemas;
-use App\Models\Document;
 use App\State\Provider\DocumentProvider;
 use App\Support\Actor;
 use App\Support\DocumentInspector;
@@ -36,7 +35,7 @@ final class UpdateDocumentTool extends OpenbillTool
 
     protected function run(Request $request, Actor $actor): Response
     {
-        $document = self::find($request, Document::class, 'document');
+        $document = self::findDocumentOrTemplate($request);
         $document = $this->update->handle($actor, $document, Arr::except($request->all(), ['id']));
 
         return Output::json(Output::resource(DocumentResource::fromModel(DocumentProvider::load($document->id), $this->inspector)));

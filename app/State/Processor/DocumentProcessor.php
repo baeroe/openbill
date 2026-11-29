@@ -10,6 +10,7 @@ use App\Actions\CreateDocument;
 use App\Actions\DeleteDraft;
 use App\Actions\UpdateDraft;
 use App\ApiResource\DocumentResource;
+use App\Exceptions\ActionNotAllowedException;
 use App\Models\Document;
 use App\State\ApiContext;
 use App\State\Provider\DocumentProvider;
@@ -39,8 +40,12 @@ final class DocumentProcessor implements ProcessorInterface
             return DocumentResource::fromModel(DocumentProvider::load($document->id), $this->inspector);
         }
 
-        $document = Document::query()->findOrFail((string) $uriVariables['id']);
+        // the editor and API edit templates of recurring documents like drafts; deleting one goes through its plan
+        $document = Document::withTemplates()->findOrFail((string) $uriVariables['id']);
         if ($operation instanceof DeleteOperationInterface) {
+            if ($document->is_template) {
+                throw ActionNotAllowedException::templateDeleteViaPlan();
+            }
             $this->delete->handle($actor, $document);
 
             return null;

@@ -66,7 +66,7 @@ final class RenderPreview
             $fallback = TemplateResolver::fallback();
             $base = $fallback === null ? new TemplateSource('', '', '', '') : TemplateSource::fromModel($fallback);
         } else {
-            $document = Document::query()->with('groups.positions')->findOrFail($data['document_id']);
+            $document = Document::withTemplates()->with('groups.positions')->findOrFail($data['document_id']);
             if (isset($data['draft'])) {
                 if ($document->isFinalized()) {
                     throw DocumentLockedException::for($document);

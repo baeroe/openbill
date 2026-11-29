@@ -4,7 +4,6 @@ namespace App\Mcp\Tools;
 
 use App\ApiResource\DocumentResource;
 use App\Mcp\Output;
-use App\Models\Document;
 use App\State\Provider\DocumentProvider;
 use App\Support\Actor;
 use App\Support\DocumentInspector;
@@ -28,7 +27,7 @@ final class GetDocumentTool extends OpenbillTool
 
     protected function run(Request $request, Actor $actor): Response
     {
-        $document = self::find($request, Document::class, 'document');
+        $document = self::findDocumentOrTemplate($request);
 
         return Output::json(Output::resource(DocumentResource::fromModel(DocumentProvider::load($document->id), $this->inspector)));
     }

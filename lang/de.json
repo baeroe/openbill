@@ -455,6 +455,7 @@
     "errors.discount_percent_range": "Ein Rabatt in Prozent muss zwischen 0 und 100 liegen.",
     "errors.discount_value_missing": "Gib den Rabatt ein (Prozent oder Betrag).",
     "errors.document_locked": ":number ist abgeschlossen und lässt sich nicht mehr ändern.",
+    "errors.template_delete_via_plan": "Dieses Dokument ist die Vorlage eines wiederkehrenden Dokuments. Lösche stattdessen das wiederkehrende Dokument.",
     "errors.duplicate_cancellation": "Stornos lassen sich nicht duplizieren.",
     "errors.last_owner": "Mindestens ein aktiver Inhaber muss bleiben. Mach vorher jemand anderen zum Inhaber.",
     "errors.network": "Der Server ist nicht erreichbar. Prüfe die Verbindung und versuche es noch einmal.",

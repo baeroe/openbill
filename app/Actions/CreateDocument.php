@@ -13,6 +13,7 @@ use App\Models\Document;
 use App\Models\DocumentTypeSetting;
 use App\Models\Organization;
 use App\Support\Actor;
+use App\Support\DocumentDeadlines;
 use App\Support\DomainMapper;
 use App\Support\EventLog;
 use App\Support\GroupWriter;
@@ -64,10 +65,7 @@ final class CreateDocument
                 'customer_id' => $customer?->id,
                 'contact_id' => $customer?->contacts()->where('is_default', true)->value('id'),
                 'service_date' => $type === DocumentType::Invoice ? $date->toDateString() : null,
-                'due_date' => $type === DocumentType::Invoice && $setting->payment_term_days !== null
-                    ? $date->addDays($setting->payment_term_days)->toDateString() : null,
-                'valid_until' => $type === DocumentType::Offer && $setting->validity_days !== null
-                    ? $date->addDays($setting->validity_days)->toDateString() : null,
+                ...DocumentDeadlines::for($setting, $type, $date),
                 'intro' => $setting->introBlock->body ?? '',
                 'closing' => $setting->closingBlock->body ?? '',
                 'template_id' => $setting->template_id,

@@ -36,6 +36,8 @@ final class SuggestPositions
 
         $rows = Position::query()
             ->join('documents', 'documents.id', '=', 'positions.document_id')
+            // joins bypass the ExcludeTemplates scope: templates of recurring documents are no usage
+            ->where('documents.is_template', false)
             ->whereIn('positions.kind', [PositionKind::Item->value, PositionKind::Optional->value])
             ->whereNotIn('documents.type', [DocumentType::Cancellation->value, DocumentType::Text->value])
             ->where('positions.title', '!=', '')

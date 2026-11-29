@@ -43,7 +43,7 @@ class DocumentController extends Controller
     /** Document editor: the document itself comes from GET /api/documents/{id} (SWR), the server-side page context from here. */
     public function show(Request $request, string $id, DescribeDocumentPage $describe): Response
     {
-        $document = Document::query()->findOrFail($id);
+        $document = Document::withTemplates()->findOrFail($id);
         /** @var User $user */
         $user = $request->user();
 

@@ -87,6 +87,7 @@ Paths come in two forms. **Validation** uses the position in the request: `group
 | Documents | `GET/POST /api/documents` (`?type= &status= &customer_id= &q= &date_from= &date_to= &sort=`), `GET/PATCH/DELETE /api/documents/{id}` |
 | Document actions | `POST /api/documents/{id}/finalize`, `…/status` (`{"status": "accepted"}`), `…/convert` (`{"type": "invoice"}`), `…/cancel`, `…/duplicate` |
 | Downloads | `GET /api/documents/{id}/pdf` (`?inline=1`), `GET /api/documents/{id}/xml` |
+| Recurring documents | `GET/POST /api/recurring-documents` (`?customer_id= &type=`), `GET/PATCH/DELETE /api/recurring-documents/{id}`, `POST …/{id}/pause`, `…/resume`, `…/generate` (see [below](#recurring-documents)) |
 | Position suggestions | `GET /api/position-suggestions` (`?q= &limit=`) |
 | Custom fields | `GET/POST /api/field-definitions` (`?scope= &doc_type=`), `GET/PATCH/DELETE /api/field-definitions/{id}` |
 | Tax rates, units | `GET/POST /api/tax-rates`, `/api/units` (`?include_archived=1`), `GET/PATCH/DELETE …/{id}` – `DELETE` archives |
@@ -177,6 +178,24 @@ curl -s "${H[@]}" -X POST "$OPENBILL_URL/api/documents/$CANCELLATION/finalize" |
 A group with `"title": null` holds loose positions (no heading, no subtotal). `kind` is `item`, `text` or `optional` (offers only). A finalized document answers `409 document_locked`.
 
 A position's discount is `discount_type` (`percent` or `amount`; `null` or left out: none) with `discount_value` as a string with at most two decimals: `"10"` takes 10 % off the line amount, `"100"` makes the line free, `{"discount_type": "amount", "discount_value": "50.00"}` takes 50 euros off. A percentage above 100, a negative value or a type without a value is answered with `422` at `groups.<g>.positions.<p>.discount_value`; a fixed amount larger than the line amount is an issue (`discount_exceeds_line` at `positions.<id>.discount`) that blocks finalizing. Text lines never keep a discount. In `totals.lines` every position has `before_discount` (quantity × unit price), `discount` and `net` (= `before_discount` − `discount`); the discount has the sign of the line, so it is negative in a cancellation.
+
+## Recurring documents
+
+A recurring document is a plan that generates ordinary drafts from its template on fixed dates. `POST /api/recurring-documents` creates a plan either with a new template (`type`: `offer`, `confirmation`, `invoice` or `text`; `customer_id` optional) or as a copy of any document but a cancellation (`from_document_id`, also another template), plus the plan fields:
+
+```json
+{"name": "Monitoring", "type": "invoice", "customer_id": "01J…",
+ "interval_months": 1, "timing": "advance", "start_on": "2026-12-01", "end_on": null}
+```
+
+`interval_months` is 1–24, `timing` is `advance` (the period starts at the run) or `arrears` (the period ends the day before the run), `end_on` is the last possible run (inclusive). The answer (also of `GET`) adds `template_document_id`, `type` and `customer` (`{id, number, name}`) of the template, `next_run_on` (`null`: ended), `paused`, `last_run_at`, `last_error`, `generated_count` and `next_runs`: the next three runs with their periods (`{run_on, period_start, period_end}`).
+
+The template is a hidden document: it never shows up in `GET /api/documents` and cannot be finalized. Its content (customer, texts, positions, placeholders `{month}`, `{year}`, `{period}`) is read and changed with `GET|PATCH /api/documents/{template_document_id}`; `DELETE` there answers `409 template_delete_via_plan`.
+
+- `PATCH /api/recurring-documents/{id}` changes `name` and `end_on` at any time; `start_on`, `interval_months` and `timing` only until the first draft was generated, after that `409 recurring_schedule_locked`.
+- `POST …/{id}/pause` and `…/resume`: a resumed plan continues with the first run from today, paused periods are not caught up.
+- `POST …/{id}/generate` generates the draft of `next_run_on` right away (also a future one), moves the plan to its next run and answers `201` with the new document. A paused or ended plan answers `409 recurring_inactive`.
+- `DELETE /api/recurring-documents/{id}` deletes the plan and its template; generated documents stay. The plan then answers `404`.
 
 ## Previews
 

@@ -34,7 +34,7 @@ it('describes a draft: profile, number preview, finalize and delete, no status c
         ->and($context['next_number'])->toBe(app(AllocateDocumentNumber::class)->preview(DocumentType::Invoice, '2026-10-11'))
         ->and($context['small_business'])->toBeFalse()
         ->and($context['chain'])->toBe([])
-        ->and($context['allowed'])->toBe(['finalize' => true, 'delete' => true, 'duplicate' => true, 'statuses' => [], 'conversions' => [], 'cancel' => false]);
+        ->and($context['allowed'])->toBe(['finalize' => true, 'delete' => true, 'duplicate' => true, 'statuses' => [], 'conversions' => [], 'cancel' => false, 'recurring' => true]);
 });
 
 it('takes the profile of the document type', function () {
@@ -46,18 +46,18 @@ it('takes the profile of the document type', function () {
 it('offers the status changes and conversions the rules allow', function () {
     $offer = pageFinalize(draft(DocumentType::Offer));
 
-    expect(pageContext($offer)['allowed'])->toBe(['finalize' => false, 'delete' => false, 'duplicate' => true, 'statuses' => ['accepted', 'rejected'], 'conversions' => [], 'cancel' => false])
+    expect(pageContext($offer)['allowed'])->toBe(['finalize' => false, 'delete' => false, 'duplicate' => true, 'statuses' => ['accepted', 'rejected'], 'conversions' => [], 'cancel' => false, 'recurring' => true])
         ->and(pageContext($offer)['next_number'])->toBeNull();
 
     $accepted = app(SetDocumentStatus::class)->handle(systemActor(), $offer, DocumentStatus::Accepted);
-    expect(pageContext($accepted)['allowed'])->toBe(['finalize' => false, 'delete' => false, 'duplicate' => true, 'statuses' => [], 'conversions' => ['confirmation', 'invoice'], 'cancel' => false]);
+    expect(pageContext($accepted)['allowed'])->toBe(['finalize' => false, 'delete' => false, 'duplicate' => true, 'statuses' => [], 'conversions' => ['confirmation', 'invoice'], 'cancel' => false, 'recurring' => true]);
 
     $invoice = pageFinalize(app(ConvertDocument::class)->handle(systemActor(), $accepted, DocumentType::Invoice)->document);
-    expect(pageContext($invoice)['allowed'])->toBe(['finalize' => false, 'delete' => false, 'duplicate' => true, 'statuses' => ['paid'], 'conversions' => [], 'cancel' => true])
+    expect(pageContext($invoice)['allowed'])->toBe(['finalize' => false, 'delete' => false, 'duplicate' => true, 'statuses' => ['paid'], 'conversions' => [], 'cancel' => true, 'recurring' => true])
         ->and(array_column(pageContext($invoice)['chain'], 'type'))->toBe(['offer', 'invoice']);
 
     $cancellation = app(CancelInvoice::class)->handle(systemActor(), $invoice)->document;
-    expect(pageContext($cancellation)['allowed'])->toBe(['finalize' => true, 'delete' => true, 'duplicate' => false, 'statuses' => [], 'conversions' => [], 'cancel' => false]);
+    expect(pageContext($cancellation)['allowed'])->toBe(['finalize' => true, 'delete' => true, 'duplicate' => false, 'statuses' => [], 'conversions' => [], 'cancel' => false, 'recurring' => false]);
 
     pageFinalize($cancellation);
     expect(pageContext($invoice)['allowed']['cancel'])->toBeFalse()

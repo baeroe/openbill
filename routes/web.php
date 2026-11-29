@@ -6,6 +6,7 @@ use App\Http\Controllers\FieldController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\OverviewController;
+use App\Http\Controllers\RecurringController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TemplateController;
 use App\Http\Controllers\TemplateToolkitController;
@@ -30,6 +31,7 @@ Route::prefix('{locale}')->where(['locale' => 'en|de'])->group(function (): void
         Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
         Route::get('/customers/new', [CustomerController::class, 'create'])->name('customers.create');
         Route::get('/customers/{id}', [CustomerController::class, 'show'])->whereUlid('id')->name('customers.show');
+        Route::get('/recurring', [RecurringController::class, 'index'])->name('recurring.index');
         Route::get('/templates', [TemplateController::class, 'index'])->name('templates.index');
         Route::get('/templates/{id}', [TemplateController::class, 'show'])->whereUlid('id')->name('templates.show');
         // toolkit download: creates a token, so only the session (never an API token) and rarely

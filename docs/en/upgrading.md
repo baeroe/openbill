@@ -24,6 +24,13 @@ All versions and their changes: https://github.com/baeroe/openbill/releases
 
 <!-- absolute links only: each section becomes the notes of the GitHub release (scripts/release-notes.sh) -->
 
+### 0.6.0
+
+- **Recurring documents:** a template creates the same invoice, quote, order confirmation or text document on fixed dates as a normal draft (interval in months, in advance or in arrears, start, optional end, pause). The draft gets today's date and the service period; placeholders `{month}`, `{year}` and `{period}` are replaced; you check and finalize it by hand. New page **Recurring**, the card **Recurrence** in the editor of a template, **As recurring template** in the menu of a document; REST API `/api/recurring-documents` and four MCP tools. The overview shows generated drafts as *Generated from a template*. https://openbill.dev/en/recurring-documents
+- **Scheduler:** the image now runs Laravel's scheduler as a service next to nginx and PHP-FPM; it creates due drafts once an hour and catches up missed runs. Nothing to add to the compose files. Without the image, start it yourself (cron `schedule:run` or `schedule:work`). https://openbill.dev/en/setup#services
+- A database migration creates the table `recurring_documents` and adds `is_template`, `recurring_document_id` and `recurring_period_start` to `documents` (the lock trigger is re-created with them); it runs on start. Existing documents are not touched.
+- No changes to the compose files.
+
 ### 0.5.0
 
 - **Text documents:** a new document type `text` for terms and conditions, service descriptions and small contracts: title and Markdown text, optionally a customer, a short name and the flag public. They are numbered `T-{YYYY}-{0000}`, finalized to the status closed and never count in sums or figures. Available in the editor (new document → text document), the REST API and MCP (`type: text`, `title`, `body`, `slug`, `is_public`). https://openbill.dev/en/documents#text-documents

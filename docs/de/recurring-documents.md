@@ -13,6 +13,8 @@ Die Vorlage ist ein ausgeblendetes Dokument: Sie erscheint nicht in der Dokument
 
 Die Seite **Wiederkehrend** listet alle Pläne mit Kunde, Typ, Intervall, nächstem Termin, Zustand (aktiv, pausiert, beendet), letztem Fehler und der Zahl der erzeugten Dokumente. Filtern lässt sie sich nach Kunde; ein Klick auf einen Plan öffnet seine Vorlage.
 
+![Die Seite Wiederkehrend mit dem monatlichen Plan Monitoring für Hafenkontor Lindqvist](/screenshots/de/recurring.png)
+
 ## Intervall und Zeitraum
 
 Ein Plan hat:
@@ -48,6 +50,8 @@ Der Editor einer Vorlage zeigt statt **Abschließen** die Karte **Wiederholung**
 - **Jetzt erzeugen:** erzeugt sofort den Entwurf des nächsten Termins, auch wenn er in der Zukunft liegt (etwa um eine Rechnung früher zu schicken). Der Plan rückt danach auf den folgenden Termin. Eine Meldung verlinkt den neuen Entwurf.
 - **Pausieren** und **Fortsetzen:** Ein pausierter Plan erzeugt nichts. Fortsetzen geht mit dem ersten Termin ab heute weiter; **pausierte Zeiträume werden nicht nachgeholt**.
 - **Plan löschen:** löscht nach einer Rückfrage Plan und Vorlage. Erzeugte Dokumente bleiben unverändert und zeigen „Vorlage gelöscht“.
+
+![Der Editor der Vorlage Monitoring mit der Karte Wiederholung](/screenshots/de/recurring-template.png)
 
 Ein erzeugter Entwurf zeigt über dem Formular einen Hinweis „Aus der Vorlage … für … erzeugt“ mit Link zur Vorlage.
 

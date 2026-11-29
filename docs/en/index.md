@@ -118,6 +118,7 @@ landing:
     items:
       - { title: Your own fields, text: 'Text, number, amount, date, selection, yes/no or image – on the organization, customers, contacts, documents and line items.', link: /en/custom-fields }
       - { title: Line items in groups, text: 'Groups with subtotals, discounts per line in percent or euros, optional services in quotes, suggestions from earlier documents.', link: /en/documents }
+      - { title: Recurring documents, text: 'Monthly fees and framework contracts as a template: openbill creates the draft with the service period, you check and finalize it.', link: /en/recurring-documents }
       - { title: Liquid templates with a toolkit, text: 'Three built-in templates to start from, your own in the browser or your editor.', link: /en/template-toolkit }
       - { title: E-invoices built in, text: 'EN 16931, archived as PDF/A-3 with embedded ZUGFeRD/Factur-X XML.', link: /en/e-invoice }
       - { title: REST API and MCP, text: 'Scoped tokens for scripts and integrations, 29 tools for AI agents.', link: /en/api }

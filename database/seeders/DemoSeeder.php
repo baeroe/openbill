@@ -2,12 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Actions\GenerateRecurringDraft;
 use App\Actions\SyncBuiltInTemplates;
 use App\Contracts\DocumentArchiver;
 use App\Enums\DocumentStatus;
 use App\Enums\DocumentType;
 use App\Enums\FieldScope;
 use App\Enums\FieldType;
+use App\Enums\RecurringTiming;
 use App\Enums\TaxationMode;
 use App\Enums\TaxTreatment;
 use App\Enums\TextBlockKind;
@@ -18,6 +20,7 @@ use App\Models\DocumentTypeSetting;
 use App\Models\FieldDefinition;
 use App\Models\NumberSequence;
 use App\Models\Organization;
+use App\Models\RecurringDocument;
 use App\Models\TaxRate;
 use App\Models\Template;
 use App\Models\TextBlock;
@@ -61,6 +64,7 @@ class DemoSeeder extends Seeder
         private readonly SnapshotBuilder $snapshots,
         private readonly SyncBuiltInTemplates $builtInTemplates,
         private readonly DocumentArchiver $archiver,
+        private readonly GenerateRecurringDraft $generateRecurring,
     ) {}
 
     public function run(): void
@@ -86,6 +90,7 @@ class DemoSeeder extends Seeder
             $this->documentTypes($templates, $blocks);
             $customers = $this->customers();
             $this->documents($customers, $templates, $blocks);
+            $this->recurring($customers['hafenkontor'], $templates, $blocks);
         });
     }
 
@@ -350,6 +355,37 @@ class DemoSeeder extends Seeder
     }
 
     /**
+     * Monthly "Monitoring" invoice for Hafenkontor Lindqvist, in arrears, started on the 1st of last month: both runs
+     * (1st of last month and of this month) are due, so the real action generates the drafts for the two months before.
+     *
+     * @param  array{customer: Customer, contact: Contact}  $customer
+     * @param  array<string, string>  $templates
+     * @param  array<string, TextBlock>  $blocks
+     */
+    private function recurring(array $customer, array $templates, array $blocks): void
+    {
+        $template = $this->document([
+            'type' => DocumentType::Invoice, 'status' => DocumentStatus::Draft, 'number' => null, 'date' => $this->day(0),
+            'customer' => $customer, 'intro' => 'Für das Monitoring im Zeitraum {period} berechne ich Ihnen:', 'closing' => $blocks['payment']->body,
+            'template_id' => $templates['klar'], 'custom' => ['project_name' => 'Monitoring Online-Shop'], 'is_template' => true,
+            'finalized_at' => null, 'created_at' => $this->stamp(-35), 'updated_at' => $this->stamp(-35),
+        ], [['title' => null, 'positions' => [$this->position([
+            'title' => 'Monitoring {month} {year}', 'description' => 'Verfügbarkeit, Updates, monatlicher Bericht',
+            'unit_id' => $this->units['month'], 'unit_price' => '149',
+        ])]]]);
+
+        $start = $this->today->startOfMonth()->subMonth()->toDateString();
+        $plan = new RecurringDocument;
+        $plan->forceFill([
+            'template_document_id' => $template->id, 'name' => 'Monitoring', 'interval_months' => 1,
+            'timing' => RecurringTiming::Arrears, 'start_on' => $start, 'next_run_on' => $start,
+        ])->save();
+
+        $this->generateRecurring->handle(Actor::system(), $plan);
+        $this->generateRecurring->handle(Actor::system(), $plan);
+    }
+
+    /**
      * Saves the document as a draft first (groups need an open document), computes the totals,
      * then freezes the master data and sets finalized_at for finalized ones.
      *
@@ -378,6 +414,7 @@ class DemoSeeder extends Seeder
             'custom' => $a['custom'],
             'source_id' => $a['source_id'] ?? null,
             'paid_at' => $a['paid_at'] ?? null,
+            'is_template' => $a['is_template'] ?? false,
         ])->save();
 
         GroupWriter::replace($document, $groups);

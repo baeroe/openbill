@@ -1,5 +1,7 @@
-import { Ban, ChevronDown, Copy, Download, Lock, MoreHorizontal, Repeat2, Trash2 } from 'lucide-react';
+import { Ban, ChevronDown, Copy, Download, Lock, MoreHorizontal, Repeat, Repeat2, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import type { DocumentDetail, DocumentPageContext } from '@/api/types';
+import { RecurringDialog } from '@/components/recurring/recurring-dialog';
 import { Button, ConfirmDialog, Menu, MenuItem, MenuSeparator } from '@/components/ui';
 import { t } from '@/lib/i18n';
 import type { DocumentActions } from '../use-actions';
@@ -9,6 +11,10 @@ export function EditorActions({ document, context, actions }: { document: Docume
     const { allowed } = context;
     const typeLabel = t(`document_type.${document.type}`);
     const busy = actions.pending !== null;
+    // a counter remounts the dialog per opening (fresh start values)
+    const [recurringSession, setRecurringSession] = useState(0);
+    const [recurringOpen, setRecurringOpen] = useState(false);
+    const recurringName = context.recurring?.plan.name ?? [typeLabel, document.customer_name].filter(Boolean).join(' ');
 
     return (
         <>
@@ -19,12 +25,26 @@ export function EditorActions({ document, context, actions }: { document: Docume
                     </Button>
                 }
             >
-                <MenuItem icon={<Download />} onSelect={() => void actions.openPdf()}>
-                    {t('editor.pdf')}
-                </MenuItem>
+                {!document.is_template && (
+                    <MenuItem icon={<Download />} onSelect={() => void actions.openPdf()}>
+                        {t('editor.pdf')}
+                    </MenuItem>
+                )}
                 {allowed.duplicate && (
                     <MenuItem icon={<Copy />} disabled={busy} onSelect={() => void actions.duplicate()}>
                         {t('editor.duplicate')}
+                    </MenuItem>
+                )}
+                {allowed.recurring && (
+                    <MenuItem
+                        icon={<Repeat />}
+                        disabled={busy}
+                        onSelect={() => {
+                            setRecurringSession((n) => n + 1);
+                            setRecurringOpen(true);
+                        }}
+                    >
+                        {t('recurring.from_document')}
                     </MenuItem>
                 )}
                 {allowed.cancel && (
@@ -100,6 +120,7 @@ export function EditorActions({ document, context, actions }: { document: Docume
                 description={`${t('editor.finalize_text', { number: context.next_number ?? '–' })}${document.type === 'invoice' ? ` ${t('editor.read_only_invoice')}` : ''}`}
                 confirmLabel={t('editor.finalize')}
             />
+            <RecurringDialog key={recurringSession} open={recurringOpen} onClose={() => setRecurringOpen(false)} source={{ documentId: document.id, name: recurringName }} />
             <ConfirmDialog
                 open={actions.cancelOpen}
                 onClose={actions.closeCancel}

@@ -1,4 +1,5 @@
 /** Shapes of the REST API (phase 4, docs/superpowers/plans/2026-10-11-phase-04-api.md "Interfaces"). Amounts are strings. */
+import type { RecurringPlan } from './recurring';
 
 export type DocumentType = 'offer' | 'confirmation' | 'invoice' | 'cancellation' | 'text';
 export type DocumentStatus = 'draft' | 'open' | 'accepted' | 'rejected' | 'done' | 'paid' | 'cancelled' | 'closed';
@@ -88,6 +89,11 @@ export type DocumentSummary = {
     gross_total: string;
     /** Finalized invoices: gross total minus finalized (partial) cancellations; null otherwise. */
     open_amount: string | null;
+    /** The hidden template of a recurring document (edited like a draft, never finalized). */
+    is_template?: boolean;
+    /** Drafts generated from a recurring document: its plan and the first day of their period. */
+    recurring_document_id?: string | null;
+    recurring_period_start?: string | null;
     created_at: string | null;
     updated_at: string | null;
 };
@@ -211,5 +217,9 @@ export type DocumentPageContext = {
     small_business: boolean;
     chain: { id: string; type: DocumentType; status: DocumentStatus; number: string | null }[];
     templates: { id: string; name: string; document_types: DocumentType[] }[];
-    allowed: { finalize: boolean; delete: boolean; duplicate: boolean; statuses: DocumentStatus[]; conversions: DocumentType[]; cancel: boolean };
+    allowed: { finalize: boolean; delete: boolean; duplicate: boolean; statuses: DocumentStatus[]; conversions: DocumentType[]; cancel: boolean; recurring: boolean };
+    /** Templates only: their plan and the last generated documents. */
+    recurring: { plan: RecurringPlan; documents: { id: string; number: string | null; status: DocumentStatus; period_start: string | null }[] } | null;
+    /** Generated documents: plan (template_document_id null once deleted) and period. */
+    recurring_source: { plan_id: string; name: string; template_document_id: string | null; period_start: string; period_end: string | null } | null;
 };

@@ -14,7 +14,7 @@ describe('isActive', () => {
     });
 
     it('lists the main pages and the setup group', () => {
-        expect(navItems().map((item) => item.href)).toEqual(['/en', '/en/documents', '/en/customers', '/en/templates']);
+        expect(navItems().map((item) => item.href)).toEqual(['/en', '/en/documents', '/en/recurring', '/en/customers', '/en/templates']);
         expect(setupItems().map((item) => item.href)).toEqual(['/en/fields', '/en/settings']);
     });
 

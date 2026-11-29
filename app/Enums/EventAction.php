@@ -20,5 +20,8 @@ enum EventAction: string
     case Cancelled = 'cancelled';
 
     case Duplicated = 'duplicated';
+
+    /** On a draft generated from a recurring document: recurring_document_id, period_start, period_end. */
+    case Generated = 'generated';
     case Deleted = 'deleted';
 }

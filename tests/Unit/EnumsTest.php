@@ -10,6 +10,7 @@ use App\Enums\EventAction;
 use App\Enums\FieldScope;
 use App\Enums\FieldType;
 use App\Enums\PositionKind;
+use App\Enums\RecurringTiming;
 use App\Enums\RenderPart;
 use App\Enums\RenderScenario;
 use App\Enums\SupplyType;
@@ -36,7 +37,8 @@ it('uses the exact values from the spec', function (string $enum, array $values)
     'token abilities' => [TokenAbility::class, ['api:read', 'api:write', 'mcp', 'templates:render', 'templates:write']],
     'text block kinds' => [TextBlockKind::class, ['intro', 'closing', 'payment', 'note', 'clause']],
     'actor types' => [ActorType::class, ['user', 'token', 'system']],
-    'event actions' => [EventAction::class, ['created', 'updated', 'finalized', 'status_changed', 'converted', 'converted_from', 'cancelled', 'duplicated', 'deleted']],
+    'event actions' => [EventAction::class, ['created', 'updated', 'finalized', 'status_changed', 'converted', 'converted_from', 'cancelled', 'duplicated', 'generated', 'deleted']],
+    'recurring timings' => [RecurringTiming::class, ['advance', 'arrears']],
     'file kinds' => [DocumentFileKind::class, ['pdf', 'xml']],
     'render parts' => [RenderPart::class, ['header', 'body', 'footer', 'css', 'manifest', 'intro', 'closing']],
     'render scenarios' => [RenderScenario::class, ['short_invoice', 'long_invoice', 'small_business', 'reverse_charge', 'offer_with_options', 'text_document']],

@@ -39,7 +39,7 @@ final class DocumentProvider implements ProviderInterface
     /** Everything the item form needs; finalized documents read totals from their snapshot. */
     public static function load(string $id): Document
     {
-        return Document::query()
+        return Document::withTemplates()
             ->with(['groups.positions', 'snapshot', 'customer' => fn ($customer) => $customer->withTrashed()])
             ->findOrFail($id);
     }

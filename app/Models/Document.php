@@ -5,7 +5,10 @@ namespace App\Models;
 use App\Enums\DocumentStatus;
 use App\Enums\DocumentType;
 use App\Exceptions\DocumentLockedException;
+use App\Models\Scopes\ExcludeTemplates;
 use Database\Factories\DocumentFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -30,6 +33,8 @@ class Document extends Model
 
     protected static function booted(): void
     {
+        static::addGlobalScope(new ExcludeTemplates);
+
         static::updating(function (Document $document): void {
             if ($document->getOriginal('finalized_at') === null) {
                 return;
@@ -49,6 +54,17 @@ class Document extends Model
                 throw DocumentLockedException::for($document);
             }
         });
+    }
+
+    /**
+     * Also templates of recurring documents. The only way to see them; allowed places: CLAUDE.md, ArchTest.
+     *
+     * @param  Builder<Document>  $query
+     */
+    #[Scope]
+    protected function withTemplates(Builder $query): void
+    {
+        $query->withoutGlobalScope(ExcludeTemplates::class);
     }
 
     /** Guard for groups and positions: throws when their document is finalized. */
@@ -80,6 +96,8 @@ class Document extends Model
             'valid_until' => 'immutable_date:Y-m-d',
             'custom' => 'array',
             'is_public' => 'boolean',
+            'is_template' => 'boolean',
+            'recurring_period_start' => 'immutable_date:Y-m-d',
             'attachments' => 'array',
             'finalized_at' => 'immutable_datetime',
             'paid_at' => 'immutable_datetime',
@@ -127,6 +145,12 @@ class Document extends Model
     public function cancelledBy(): BelongsTo
     {
         return $this->belongsTo(Document::class, 'cancelled_by_id');
+    }
+
+    /** @return BelongsTo<RecurringDocument, $this> */
+    public function recurringDocument(): BelongsTo
+    {
+        return $this->belongsTo(RecurringDocument::class)->withTrashed();
     }
 
     /** @return BelongsTo<User, $this> */

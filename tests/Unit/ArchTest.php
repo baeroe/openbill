@@ -12,7 +12,8 @@ arch('no debugging leftovers')
 
 arch('models are Eloquent models')
     ->expect('App\Models')
-    ->toExtend(Model::class);
+    ->toExtend(Model::class)
+    ->ignoring('App\Models\Scopes');
 
 arch('controllers carry the Controller suffix')
     ->expect('App\Http\Controllers')
@@ -176,4 +177,31 @@ it('never writes models in api resources, state providers/processors, api contro
     }
 
     expect($hits)->toBe([]);
+});
+
+it('sees templates of recurring documents only at the allowed places (spec 5.1, CLAUDE.md)', function () {
+    $allowed = [
+        'Actions/DeleteTemplate.php', // template in use?
+        'Actions/RenderPreview.php', // editor preview of a template
+        'Actions/SaveCustomer.php', // removed contacts on drafts and templates
+        'Actions/UpdateDraft.php', // autosave, PATCH, MCP update-document
+        'Http/Controllers/DocumentController.php', // editor opens a template
+        'Mcp/Tools/OpenbillTool.php', // get-document, update-document
+        'Models/Document.php', // defines withTemplates()
+        'Models/RecurringDocument.php', // the plan's template
+        'Models/Scopes/ExcludeTemplates.php', // the scope itself
+        'State/Processor/DocumentProcessor.php', // PATCH, DELETE → 409
+        'State/Provider/DocumentProvider.php', // GET /api/documents/{id}, MCP get-document
+        'Support/ImageReferences.php', // keeps images of templates
+    ];
+    $root = dirname(__DIR__, 2).'/app';
+    $hits = [];
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
+        if ($file->getExtension() === 'php' && preg_match('/withTemplates\(|withoutGlobalScopes?\(/', (string) file_get_contents($file->getPathname()))) {
+            $hits[] = substr($file->getPathname(), strlen($root) + 1);
+        }
+    }
+    sort($hits);
+
+    expect($hits)->toBe($allowed);
 });

@@ -41,6 +41,12 @@ final class ActionNotAllowedException extends DomainActionException
         return new self('user_disabled', Text::t('errors.user_disabled'));
     }
 
+    /** Templates of recurring documents are deleted with their plan. */
+    public static function templateDeleteViaPlan(): self
+    {
+        return new self('template_delete_via_plan', Text::t('errors.template_delete_via_plan'));
+    }
+
     public static function duplicateCancellation(): self
     {
         return new self('duplicate_cancellation', Text::t('errors.duplicate_cancellation'));

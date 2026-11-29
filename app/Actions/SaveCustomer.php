@@ -193,7 +193,7 @@ final class SaveCustomer
         $removed = array_values(array_diff($existing, $kept));
         if ($removed !== []) {
             // drafts only; finalized documents keep their contact (and their snapshot). One event per draft.
-            $drafts = Document::query()->whereIn('contact_id', $removed)->whereNull('finalized_at')->lockForUpdate()->get();
+            $drafts = Document::withTemplates()->whereIn('contact_id', $removed)->whereNull('finalized_at')->lockForUpdate()->get();
             foreach ($drafts as $draft) {
                 $draft->forceFill(['contact_id' => null])->save();
                 EventLog::record($draft, $actor, EventAction::Updated, ['fields' => ['contact_id']]);

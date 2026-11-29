@@ -42,7 +42,7 @@ final class UpdateDraft
         // retried on deadlocks: SaveCustomer locks customer → drafts, UpdateDraft draft → customer (FK)
         return DB::transaction(function () use ($actor, $document, $data): Document {
             // re-read with a row lock: a finalize that won the race must not be overwritten
-            $draft = Document::query()->lockForUpdate()->findOrFail($document->id);
+            $draft = Document::withTemplates()->lockForUpdate()->findOrFail($document->id);
             if ($draft->isFinalized()) {
                 throw DocumentLockedException::for($draft);
             }

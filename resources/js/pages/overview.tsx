@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { AlarmClock, ArrowUpRight, CircleCheck, FilePen, FilePlus2, FileText, Hourglass, type LucideIcon } from 'lucide-react';
+import { AlarmClock, ArrowUpRight, CircleCheck, FilePen, FilePlus2, FileText, Hourglass, Repeat, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { DocumentStatus, DocumentType } from '@/api/types';
 import { DocumentAmount } from '@/components/document-amount';
@@ -11,7 +11,7 @@ import { path, t, tn } from '@/lib/i18n';
 import type { SharedProps } from '@/types';
 
 type Figure = { gross: string; count: number };
-type Reason = 'overdue' | 'offer_expired' | 'offer_expiring' | 'draft';
+type Reason = 'overdue' | 'offer_expired' | 'offer_expiring' | 'recurring' | 'draft';
 
 /** One row of App\Support\Overview. */
 export type OverviewDocument = {
@@ -38,6 +38,7 @@ const ATTENTION: Record<Reason, { icon: LucideIcon; tone: string }> = {
     overdue: { icon: AlarmClock, tone: 'bg-bad-soft text-bad' },
     offer_expired: { icon: Hourglass, tone: 'bg-warn-soft text-warn' },
     offer_expiring: { icon: Hourglass, tone: 'bg-warn-soft text-warn' },
+    recurring: { icon: Repeat, tone: 'bg-surface-2 text-muted' },
     draft: { icon: FilePen, tone: 'bg-surface-2 text-muted' },
 };
 
@@ -58,6 +59,8 @@ function attentionText(document: OverviewDocument, today: string): string {
             return t('overview.offer_expired');
         case 'offer_expiring':
             return t('overview.offer_valid', { date: formatDate(date), when: relativeDays(date, today) });
+        case 'recurring':
+            return t('overview.recurring_generated', { when: relativeDays(date, today) });
         default:
             return t('overview.draft_changed', { when: relativeDays(date, today) });
     }

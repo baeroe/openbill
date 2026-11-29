@@ -714,6 +714,7 @@
     "overview.paid_month": "Bezahlt im :month",
     "overview.paid_year": ":amount seit Jahresbeginn",
     "overview.recent": "Zuletzt bearbeitet",
+    "overview.recurring_generated": "Aus Vorlage erzeugt :when",
     "rendering.error.internal": "Interner Fehler beim Rendern: :message",
     "rendering.error.limit": "Das Template überschreitet die Render-Grenze (Endlosschleife oder zu viel Ausgabe).",
     "rendering.error.memory": "Das Template braucht mehr Speicher als erlaubt (zu viele Daten in Variablen, Schleifen oder Filtern).",

@@ -4,12 +4,15 @@ namespace App\Actions;
 
 use App\Domain\Conversion\DocumentConverter;
 use App\Domain\Lifecycle\StatusMachine;
+use App\Domain\Recurring\Schedule;
 use App\Enums\DocumentStatus;
 use App\Enums\DocumentType;
+use App\Enums\RecurringTiming;
 use App\Enums\TaxationMode;
 use App\Models\Document;
 use App\Models\DocumentTypeSetting;
 use App\Models\Organization;
+use App\Models\RecurringDocument;
 use App\Models\Template;
 use App\Support\Actor;
 use App\Support\DocumentChain;
@@ -34,17 +37,21 @@ final class DescribeDocumentPage
      *     small_business: bool,
      *     chain: list<array{id: string, type: string, status: string, number: string|null}>,
      *     templates: list<array{id: string, name: string, document_types: list<string>}>,
-     *     allowed: array{finalize: bool, delete: bool, duplicate: bool, statuses: list<string>, conversions: list<string>, cancel: bool}
+     *     allowed: array{finalize: bool, delete: bool, duplicate: bool, statuses: list<string>, conversions: list<string>, cancel: bool, recurring: bool},
+     *     recurring: array{plan: RecurringDocument, documents: list<array{id: string, number: string|null, status: string, period_start: string|null}>}|null,
+     *     recurring_source: array{plan_id: string, name: string, template_document_id: string|null, period_start: string, period_end: string|null}|null
      * }
      */
     public function handle(Actor $actor, Document $document): array
     {
         $setting = DocumentTypeSetting::query()->findOrFail($document->type->value);
         $draft = ! $document->isFinalized();
+        $template = (bool) $document->is_template;
 
         return [
             'profile' => $setting->profile->value,
-            'next_number' => $draft ? $this->numbers->preview($document->type, $document->date->toDateString()) : null,
+            // a template is never finalized, so it never gets a number
+            'next_number' => $draft && ! $template ? $this->numbers->preview($document->type, $document->date->toDateString()) : null,
             'small_business' => $this->smallBusiness($document, $draft),
             'chain' => DocumentChain::for($document),
             'templates' => Template::query()->orderBy('name')->get(['id', 'name', 'manifest'])
@@ -53,7 +60,64 @@ final class DescribeDocumentPage
                     'name' => $template->name,
                     'document_types' => array_values(array_filter((array) ($template->manifest['documentTypes'] ?? []), 'is_string')),
                 ])->values()->all(),
-            'allowed' => self::allowed($document, $draft),
+            'allowed' => $template ? self::TEMPLATE_ALLOWED : self::allowed($document, $draft),
+            'recurring' => $template ? self::plan($document) : null,
+            'recurring_source' => self::source($document),
+        ];
+    }
+
+    /**
+     * A template is edited like a draft but never finalized, converted, duplicated or deleted on its own (that goes
+     * through its plan); `recurring` lets it start another plan (a new rhythm).
+     */
+    private const TEMPLATE_ALLOWED = ['finalize' => false, 'delete' => false, 'duplicate' => false, 'statuses' => [], 'conversions' => [], 'cancel' => false, 'recurring' => true];
+
+    /**
+     * The plan of a template (the page shapes it like the API) and its last generated documents (newest period first).
+     *
+     * @return array{plan: RecurringDocument, documents: list<array{id: string, number: string|null, status: string, period_start: string|null}>}|null
+     */
+    private static function plan(Document $template): ?array
+    {
+        $plan = RecurringDocument::query()->where('template_document_id', $template->id)->first();
+        if ($plan === null) {
+            return null;
+        }
+
+        return [
+            'plan' => $plan,
+            'documents' => $plan->documents()->orderByDesc('recurring_period_start')->limit(5)
+                ->get(['id', 'number', 'status', 'recurring_period_start'])
+                ->map(fn (Document $document): array => [
+                    'id' => $document->id,
+                    'number' => $document->number,
+                    'status' => $document->status->value,
+                    'period_start' => $document->recurring_period_start?->toDateString(),
+                ])->values()->all(),
+        ];
+    }
+
+    /**
+     * A generated document: its plan (a deleted one without template) and the period it was generated for.
+     *
+     * @return array{plan_id: string, name: string, template_document_id: string|null, period_start: string, period_end: string|null}|null
+     */
+    private static function source(Document $document): ?array
+    {
+        $start = $document->recurring_period_start;
+        $plan = $document->recurring_document_id === null ? null : RecurringDocument::withTrashed()->find($document->recurring_document_id);
+        if ($plan === null || $start === null) {
+            return null;
+        }
+        // periods start on the runs of the same schedule in advance; the first arrears period (before start_on) is the only one it misses
+        $period = (new Schedule($plan->start_on, $plan->interval_months, RecurringTiming::Advance))->runOn($start)?->period;
+
+        return [
+            'plan_id' => $plan->id,
+            'name' => $plan->name,
+            'template_document_id' => $plan->trashed() ? null : $plan->template_document_id,
+            'period_start' => $start->toDateString(),
+            'period_end' => $period?->end->format('Y-m-d') ?? $document->service_date_end?->toDateString(),
         ];
     }
 
@@ -69,7 +133,7 @@ final class DescribeDocumentPage
     }
 
     /**
-     * @return array{finalize: bool, delete: bool, duplicate: bool, statuses: list<string>, conversions: list<string>, cancel: bool}
+     * @return array{finalize: bool, delete: bool, duplicate: bool, statuses: list<string>, conversions: list<string>, cancel: bool, recurring: bool}
      */
     private static function allowed(Document $document, bool $draft): array
     {
@@ -94,6 +158,7 @@ final class DescribeDocumentPage
             'statuses' => $statuses,
             'conversions' => $conversions,
             'cancel' => DocumentConverter::canConvert($type, $status, $cancelled, DocumentType::Cancellation),
+            'recurring' => $type !== DocumentType::Cancellation,
         ];
     }
 }

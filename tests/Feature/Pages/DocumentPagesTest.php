@@ -88,7 +88,7 @@ it('renders the editor of an existing document only', function () {
             ->component('documents/show')
             ->where('document_id', $document->id)
             ->has('context', fn (Assert $context) => $context
-                ->hasAll(['profile', 'next_number', 'small_business', 'chain', 'templates', 'allowed'])));
+                ->hasAll(['profile', 'next_number', 'small_business', 'chain', 'templates', 'allowed', 'recurring', 'recurring_source'])));
     $this->get('/en/documents/'.strtolower((string) Str::ulid()))->assertNotFound();
     $this->get('/en/documents/not-an-id')->assertNotFound();
 });
@@ -107,7 +107,9 @@ it('passes the editor context: profile, number preview, templates and allowed ac
             ->where('context.small_business', false)
             ->where('context.chain', [])
             ->has('context.templates', 3)
-            ->where('context.allowed', ['finalize' => true, 'delete' => true, 'duplicate' => true, 'statuses' => [], 'conversions' => [], 'cancel' => false]));
+            ->where('context.allowed', ['finalize' => true, 'delete' => true, 'duplicate' => true, 'statuses' => [], 'conversions' => [], 'cancel' => false, 'recurring' => true])
+            ->where('context.recurring', null)
+            ->where('context.recurring_source', null));
 });
 
 it('sends guests to the login', function () {

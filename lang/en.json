@@ -657,6 +657,7 @@
     "mcp.what.customer": "customer",
     "mcp.what.document": "document",
     "mcp.what.field": "custom field",
+    "mcp.what.recurring_document": "recurring document",
     "mcp.what.template": "template",
     "menu.active": "active",
     "nav.customers": "Customers",

@@ -120,6 +120,22 @@ it('starts through the openbill entrypoint script in the right order', function 
         ->and($positions)->toBe($sorted);
 });
 
+it('runs the Laravel scheduler as an s6 service next to nginx and php-fpm, and in DDEV', function () {
+    $service = 'docker/s6-overlay/s6-rc.d/scheduler';
+    $run = dockerRepoFile("{$service}/run");
+    $daemons = collect(Yaml::parse(dockerRepoFile('.ddev/config.yaml'))['web_extra_daemons'] ?? []);
+
+    expect(trim(dockerRepoFile("{$service}/type")))->toBe('longrun')
+        ->and(is_file(base_path("{$service}/dependencies.d/base")))->toBeTrue()
+        ->and(is_file(base_path('docker/s6-overlay/user-bundles.d/user/contents.d/scheduler')))->toBeTrue()
+        ->and(is_executable(base_path("{$service}/run")))->toBeTrue()
+        ->and($run)->toStartWith('#!/command/execlineb -P')
+        ->and($run)->toContain('with-contenv')
+        ->and($run)->toContain('php artisan schedule:work')
+        ->and(dockerRepoFile('Dockerfile'))->toContain('COPY --chmod=755 docker/s6-overlay/ /etc/s6-overlay/')
+        ->and($daemons->firstWhere('name', 'scheduler')['command'] ?? null)->toBe('php artisan schedule:work');
+});
+
 it('has an entrypoint script a POSIX shell accepts', function () {
     $process = new Process(['sh', '-n', base_path('docker/entrypoint.d/99-openbill.sh')]);
     $process->run();

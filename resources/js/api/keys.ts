@@ -37,6 +37,8 @@ export const keys = {
     customerChoices: () => apiUrl('/api/customers', { itemsPerPage: 100 }),
     /** Suggestions for a typed title; null (nothing to fetch) while the title is empty. */
     suggestions: (q: string) => (q.trim() ? apiUrl('/api/position-suggestions', { q: q.trim(), limit: 6 }) : null),
+    recurringDocuments: (customerId: string | null, page: number) => apiUrl('/api/recurring-documents', { customer_id: customerId, page, itemsPerPage: PAGE_SIZE }),
+    recurringDocument: (id: string) => `/api/recurring-documents/${id}`,
     documentXml: (id: string) => `/api/documents/${id}/xml`,
     documentPdf: (id: string) => `/api/documents/${id}/pdf?inline=1`,
     templates: () => '/api/templates',

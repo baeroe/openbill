@@ -165,4 +165,25 @@ final class Schemas
             'manifest' => $schema->object()->description('manifest.json: name and version (x.y.z) required; paper, documentTypes, expectedFields, translations'),
         ];
     }
+
+    /**
+     * Fields of a recurring plan (CreateRecurringDocument::planRules()).
+     *
+     * @return array<string, mixed>
+     */
+    public static function recurringPlan(JsonSchema $schema, bool $create): array
+    {
+        $fields = [
+            'name' => $schema->string()->description('Name of the plan, e.g. Monitoring'),
+            'interval_months' => $schema->integer()->description('Months between two runs, 1 to 24'),
+            'timing' => $schema->string()->enum(['advance', 'arrears'])
+                ->description('advance: the service period starts at the run; arrears: it ends the day before the run'),
+            'start_on' => $schema->string()->description('First run (YYYY-MM-DD)'),
+        ];
+
+        return [
+            ...$create ? array_map(fn ($field) => $field->required(), $fields) : $fields,
+            'end_on' => $schema->string()->nullable()->description('Last possible run (YYYY-MM-DD, inclusive); null: no end'),
+        ];
+    }
 }

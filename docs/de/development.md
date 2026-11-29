@@ -33,6 +33,7 @@ ddev exec pnpm dev              # Vite mit Hot Reload, laufen lassen
 | Mailpit | `ddev mailpit` |
 | Gotenberg (PDF) | `http://gotenberg:3000` innerhalb der Container |
 | Datenbank | `ddev mysql`, Nutzer/Passwort/Datenbank `db` |
+| Scheduler | `php artisan schedule:work` als DDEV-Daemon (`web_extra_daemons` in `.ddev/config.yaml`), startet mit `ddev start` |
 | Diese Doku | `ddev exec pnpm --dir docs dev` → `https://openbill.ddev.site:5174/de/` |
 
 Gotenberg läuft gehärtet, weil Templates aus fremden Paketen kommen können: Chromium führt kein JavaScript aus und darf nur Gotenbergs eigene Arbeitsdateien und `data:`-URLs laden (`.ddev/docker-compose.gotenberg.yaml`; CI startet es mit denselben Schaltern). `docker-compose.yml` startet es mit denselben Schaltern, und alle drei Stellen (DDEV, CI, Compose) nutzen dasselbe per Digest gepinnte Image; `tests/Feature/DockerSetupTest.php` schlägt fehl, wenn sie auseinanderlaufen.

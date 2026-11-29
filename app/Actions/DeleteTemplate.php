@@ -25,7 +25,7 @@ final class DeleteTemplate
         }
 
         DB::transaction(function () use ($template): void {
-            if (Document::query()->where('template_id', $template->id)->exists()) {
+            if (Document::withTemplates()->where('template_id', $template->id)->exists()) {
                 throw ActionNotAllowedException::templateInUse();
             }
             $folder = "templates/{$template->id}";

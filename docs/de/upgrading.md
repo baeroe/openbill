@@ -24,6 +24,13 @@ Alle Versionen und ihre Änderungen: https://github.com/baeroe/openbill/releases
 
 <!-- nur absolute Links: jeder Abschnitt wird zu den Notizen des GitHub-Release (scripts/release-notes.sh) -->
 
+### 0.6.0
+
+- **Wiederkehrende Dokumente:** Eine Vorlage erzeugt dieselbe Rechnung, dasselbe Angebot, dieselbe Auftragsbestätigung oder dasselbe Textdokument zu festen Terminen als normalen Entwurf (Intervall in Monaten, vorschüssig oder nachträglich, Start, optionales Ende, Pausieren). Der Entwurf bekommt das heutige Datum und den Leistungszeitraum, die Platzhalter `{month}`, `{year}` und `{period}` werden ersetzt; du prüfst und schließt ihn von Hand ab. Neue Seite **Wiederkehrend**, die Karte **Wiederholung** im Editor einer Vorlage, **Als wiederkehrende Vorlage** im Menü eines Dokuments; REST-API `/api/recurring-documents` und vier MCP-Tools. Die Übersicht zeigt erzeugte Entwürfe als *Aus Vorlage erzeugt*. https://openbill.dev/de/recurring-documents
+- **Scheduler:** Das Image betreibt jetzt Laravels Scheduler als Dienst neben nginx und PHP-FPM; er erzeugt fällige Entwürfe einmal pro Stunde und holt verpasste Termine nach. In den Compose-Dateien ist nichts nachzutragen. Ohne das Image startest du ihn selbst (Cron `schedule:run` oder `schedule:work`). https://openbill.dev/de/setup#dienste
+- Eine Datenbank-Migration legt die Tabelle `recurring_documents` an und ergänzt `documents` um `is_template`, `recurring_document_id` und `recurring_period_start` (der Sperr-Trigger wird damit neu angelegt); sie läuft beim Start. Bestehende Dokumente bleiben unverändert.
+- Keine Änderungen an den Compose-Dateien.
+
 ### 0.5.0
 
 - **Textdokumente:** ein neuer Dokumenttyp `text` für AGB, Leistungsbeschreibungen und kleine Verträge: Titel und Markdown-Text, optional ein Kunde, ein Kurzname und das Kennzeichen öffentlich. Sie werden mit `T-{YYYY}-{0000}` nummeriert, beim Abschließen auf den Status abgeschlossen gesetzt und zählen nie in Summen oder Kennzahlen. Verfügbar im Editor (neues Dokument → Textdokument), über die REST-API und MCP (`type: text`, `title`, `body`, `slug`, `is_public`). https://openbill.dev/de/documents#textdokumente

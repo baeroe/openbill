@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\DescribeDocumentPage;
+use App\ApiResource\RecurringDocumentResource;
 use App\Models\Customer;
 use App\Models\Document;
 use App\Models\User;
@@ -43,13 +44,19 @@ class DocumentController extends Controller
     /** Document editor: the document itself comes from GET /api/documents/{id} (SWR), the server-side page context from here. */
     public function show(Request $request, string $id, DescribeDocumentPage $describe): Response
     {
-        $document = Document::query()->findOrFail($id);
+        $document = Document::withTemplates()->findOrFail($id);
         /** @var User $user */
         $user = $request->user();
 
+        $context = $describe->handle(Actor::user($user), $document);
+        if ($context['recurring'] !== null) {
+            // the plan in the same shape as GET /api/recurring-documents/{id}
+            $context['recurring']['plan'] = RecurringDocumentResource::fromModel($context['recurring']['plan']);
+        }
+
         return Inertia::render('documents/show', [
             'document_id' => $document->id,
-            'context' => $describe->handle(Actor::user($user), $document),
+            'context' => $context,
         ]);
     }
 }

@@ -57,7 +57,7 @@ export function EditorHeader({ document, title, saveState, onRetry, children }: 
             <div className="grid min-w-0 flex-[1_1_18rem] gap-0.5">
                 <div className="flex flex-wrap items-center gap-2">
                     <h1 className="text-2xl font-bold tracking-title" aria-label={title}>
-                        {typeLabel} <span className="num font-semibold text-muted">{document.number ?? t('overview.draft_label')}</span>
+                        {typeLabel} <span className="num font-semibold text-muted">{document.number ?? (document.is_template ? t('recurring.template_label') : t('overview.draft_label'))}</span>
                     </h1>
                     <StatusBadge status={document.status} overdue={document.is_overdue} />
                 </div>

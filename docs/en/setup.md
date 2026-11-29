@@ -86,9 +86,11 @@ Containers can be recreated at any time, the volumes stay. `docker compose down 
 
 ## Services
 
-- **openbill**: nginx and PHP-FPM on port `8080`, runs as `www-data`; the code in the image is read-only for it. It counts as healthy once Laravel answers `/up` for the host of `APP_URL`.
+- **openbill**: nginx and PHP-FPM on port `8080`, runs as `www-data`; the code in the image is read-only for it. It counts as healthy once Laravel answers `/up` for the host of `APP_URL`. The same container also runs Laravel's scheduler (`php artisan schedule:work`, an s6 service next to nginx and PHP-FPM) for scheduled tasks such as recurring documents; it starts after the start-up steps, nothing to add to the Compose file. While nothing is due it logs `No scheduled commands are ready to run.` once a minute; that line is a sign of life, not an error.
 - **mariadb**: only reachable by openbill (internal network, no published port). It runs with `--log-bin-trust-function-creators=1`: finalized documents are protected by database triggers, and creating triggers needs this switch (or the SUPER privilege) as soon as binary logging is on.
 - **gotenberg**: renders HTML to PDF/A-3. Only reachable by openbill and without internet access. Templates can come from untrusted packages, so Chromium runs no JavaScript and loads nothing but Gotenberg's own working files and `data:` URLs.
+
+Running openbill without this image (your own PHP server)? Then start the scheduler yourself: a cron entry `* * * * * cd /path/to/openbill && php artisan schedule:run` or a permanently running `php artisan schedule:work`.
 
 ## Your own MariaDB
 

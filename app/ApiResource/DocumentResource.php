@@ -196,6 +196,15 @@ final class DocumentResource
         public string $locale,
         #[Groups([self::ITEM])]
         public ArrayObject $custom,
+        #[ApiProperty(writable: false, description: 'true: the template of a recurring document (hidden from lists, never finalized; edit it like a draft)')]
+        #[Groups([self::LIST, self::ITEM])]
+        public bool $is_template,
+        #[ApiProperty(writable: false, description: 'drafts generated from a recurring document: its id')]
+        #[Groups([self::LIST, self::ITEM])]
+        public ?string $recurring_document_id,
+        #[ApiProperty(writable: false, description: 'drafts generated from a recurring document: first day of their period (Y-m-d)')]
+        #[Groups([self::LIST, self::ITEM])]
+        public ?string $recurring_period_start,
         #[ApiProperty(writable: false)]
         #[Groups([self::LIST, self::ITEM])]
         public ?string $source_id,
@@ -279,6 +288,9 @@ final class DocumentResource
             template_id: $document->template_id,
             locale: $document->locale,
             custom: new ArrayObject($document->custom ?? []),
+            is_template: (bool) $document->is_template,
+            recurring_document_id: $document->recurring_document_id,
+            recurring_period_start: $document->recurring_period_start?->toDateString(),
             source_id: $document->source_id,
             cancelled_by_id: $document->cancelled_by_id,
             is_locked: $document->isFinalized(),

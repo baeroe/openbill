@@ -11,7 +11,9 @@ use App\Exceptions\DocumentLockedException;
 use App\Models\Document;
 use App\Support\Actor;
 use App\Support\NullDocumentArchiver;
+use Carbon\Carbon;
 use Closure;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -33,6 +35,20 @@ final class ParallelAllocation
             }
 
             return ['database' => DB::connection()->getDatabaseName(), 'numbers' => $numbers];
+        };
+    }
+
+    /**
+     * Runs app:generate-recurring as if today were $today; returns the exit code.
+     *
+     * @return Closure(): int
+     */
+    public static function generateRecurringTask(string $today): Closure
+    {
+        return static function () use ($today): int {
+            Carbon::setTestNow($today);
+
+            return Artisan::call('app:generate-recurring');
         };
     }
 

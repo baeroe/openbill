@@ -21,6 +21,7 @@ import { GroupsEditor } from './groups-editor';
 import { HeaderFields } from './header-fields';
 import { PreviewPane } from './preview-pane';
 import { ReadOnlyNotice } from './read-only-notice';
+import { RecurringCard, RecurringSourceNotice } from './recurring-card';
 import { TextsSection } from './texts-section';
 import { AttachmentsSection } from './attachments-section';
 import { PublishCard, TextBody } from './text-document';
@@ -53,7 +54,7 @@ export function Editor({ document, context }: { document: DocumentDetail; contex
     const templateName = context.templates.find((template) => template.id === draft.template_id)?.name ?? '–';
     const actions = useDocumentActions({ document, issues, flush: autosave.flush, stop: autosave.stop, expand: expandAll });
     const messages = useMemo(() => ({ ...Object.fromEntries(issues.map((issue) => [issue.path, issue.message])), ...errors }), [issues, errors]);
-    const title = `${t(`document_type.${document.type}`)} ${document.number ?? t('overview.draft_label')}`;
+    const title = `${t(`document_type.${document.type}`)} ${document.number ?? (document.is_template ? t('recurring.template_label') : t('overview.draft_label'))}`;
 
     return (
         <div className={cx('ed', previewOpen && 'ed--with-preview')}>
@@ -71,6 +72,8 @@ export function Editor({ document, context }: { document: DocumentDetail; contex
                 </EditorHeader>
                 <ChainBar chain={context.chain} currentId={document.id} />
                 <ReadOnlyNotice document={document} saveState={saveState} />
+                {context.recurring_source && <RecurringSourceNotice source={context.recurring_source} />}
+                {context.recurring && <RecurringCard key={`${context.recurring.plan.id}:${context.recurring.plan.updated_at}`} recurring={context.recurring} />}
                 <section className="grid min-w-0 gap-4">
                     <HeaderFields draft={draft} context={context} readOnly={readOnly} messages={messages} customerName={document.customer_name} update={update} />
                 </section>
@@ -110,7 +113,8 @@ export function Editor({ document, context }: { document: DocumentDetail; contex
                         error={preview.error}
                         templateName={templateName}
                         onClose={() => setPreviewOpen(false)}
-                        onPdf={() => void actions.openPdf()}
+                        // a template has no PDF of its own (the API answers 404)
+                        onPdf={document.is_template ? undefined : () => void actions.openPdf()}
                     />
                 </div>
             )}

@@ -62,6 +62,9 @@ An `mcp` token can do everything the tools offer, including finalizing documents
 | `render-template-preview` | Liquid errors with line, page count, missing fields and a text excerpt – never HTML |
 | `get-settings`, `update-organization` | Organization, document types and customer numbering; change the organization |
 | `list-tax-rates-and-units`, `list-text-blocks` | Ids of tax rates and units for positions, reusable texts (intro, closing, payment, note, clause) |
+| `list-recurring-documents` | Recurring plans with interval, timing, next runs and their service periods, filtered by customer and type |
+| `create-recurring-document`, `update-recurring-document` | Create a plan with a new template or a copy of `from_document_id`; change it, `paused` pauses or resumes it. Deleting a plan is only possible in the app or through the REST API |
+| `generate-recurring-document` | Generate the draft of the next run now and return it |
 
 ## Resources
 
@@ -73,6 +76,10 @@ An `mcp` token can do everything the tools offer, including finalizing documents
 ## Designing templates
 
 An agent can design or change a template inside the instance: `list-templates`, then `get-template` for the sources, `render-template-preview` with the changed parts to check them without saving (errors with line, page count, fields the manifest expects but openbill doesn't know), and `update-template` to save. Built-in templates are read-only: duplicate one in the template editor first. To let a coding agent work on the files in your own editor with a live preview instead, see [Template toolkit → Working with an AI agent](/en/template-toolkit#working-with-an-ai-agent).
+
+## Recurring documents
+
+`create-recurring-document` creates a plan (name, `interval_months`, `timing` `advance` or `arrears`, `start_on`, optional `end_on`) with a hidden template: a new one (`type`, optional `customer_id`) or a copy of `from_document_id`. The template is a document like any other: read and fill it with `get-document` and `update-document` using `template_document_id` from the answer. Texts, group titles, position names and descriptions may contain `{month}`, `{year}` and `{period}`; each generated draft replaces them with its service period. The scheduler generates the drafts on the run dates; `generate-recurring-document` generates the next one right away. `update-recurring-document` changes the plan (start, interval and timing only until the first draft) and pauses it with `paused: true`. Generated drafts are finalized like any other with `finalize-document`. See [REST API → Recurring documents](/en/api#recurring-documents) for the same plans over HTTP.
 
 ## Answers and errors
 

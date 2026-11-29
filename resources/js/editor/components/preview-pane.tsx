@@ -18,7 +18,7 @@ type Props = {
     error: unknown;
     templateName: string;
     onClose(): void;
-    onPdf(): void;
+    onPdf?: () => void;
 };
 
 /** Pages exactly as the PDF: server-rendered header, body and footer, split into pages by packages/paged-preview. */
@@ -46,9 +46,11 @@ export function PreviewPane({ documentId, profile, finalized, data, error, templ
                         <span className="ed-pane__label">{t('editor.guides')}</span>
                     </PillButton>
                 )}
-                <Button size="sm" variant="ghost" iconOnly icon={<Download />} onClick={onPdf}>
-                    {t('editor.pdf')}
-                </Button>
+                {onPdf && (
+                    <Button size="sm" variant="ghost" iconOnly icon={<Download />} onClick={onPdf}>
+                        {t('editor.pdf')}
+                    </Button>
+                )}
                 <Button size="sm" variant="ghost" iconOnly icon={<PanelRightClose />} onClick={onClose}>
                     {t('editor.preview_hide')}
                 </Button>

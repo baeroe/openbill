@@ -41,6 +41,30 @@ final class ActionNotAllowedException extends DomainActionException
         return new self('user_disabled', Text::t('errors.user_disabled'));
     }
 
+    /** Templates of recurring documents are deleted with their plan. */
+    public static function templateDeleteViaPlan(): self
+    {
+        return new self('template_delete_via_plan', Text::t('errors.template_delete_via_plan'));
+    }
+
+    /** start_on, interval_months and timing are fixed once the plan has generated a draft. */
+    public static function recurringScheduleLocked(): self
+    {
+        return new self('recurring_schedule_locked', Text::t('errors.recurring_schedule_locked'));
+    }
+
+    /** "Generate now" on a paused or ended plan. */
+    public static function recurringInactive(): self
+    {
+        return new self('recurring_inactive', Text::t('errors.recurring_inactive'));
+    }
+
+    /** Cancellations only come from an invoice, never from a recurring plan. */
+    public static function recurringCancellation(): self
+    {
+        return new self('recurring_cancellation', Text::t('errors.recurring_cancellation'));
+    }
+
     public static function duplicateCancellation(): self
     {
         return new self('duplicate_cancellation', Text::t('errors.duplicate_cancellation'));

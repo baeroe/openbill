@@ -62,6 +62,9 @@ Ein `mcp`-Token darf alles, was die Tools anbieten, auch Dokumente abschließen 
 | `render-template-preview` | Liquid-Fehler mit Zeile, Seitenzahl, fehlende Felder und ein Text-Auszug – nie HTML |
 | `get-settings`, `update-organization` | Organisation, Dokumenttypen und Kundennummern; Organisation ändern |
 | `list-tax-rates-and-units`, `list-text-blocks` | IDs von Steuersätzen und Einheiten für Positionen, Textbausteine |
+| `list-recurring-documents` | Pläne wiederkehrender Dokumente mit Intervall, Zeitpunkt, nächsten Terminen und deren Leistungszeiträumen, gefiltert nach Kunde und Typ |
+| `create-recurring-document`, `update-recurring-document` | Plan mit neuer Vorlage oder einer Kopie von `from_document_id` anlegen; ändern, `paused` pausiert oder setzt fort. Löschen geht nur in der App oder über die REST-API |
+| `generate-recurring-document` | Den Entwurf des nächsten Termins jetzt erzeugen und zurückgeben |
 
 ## Resources
 
@@ -73,6 +76,10 @@ Ein `mcp`-Token darf alles, was die Tools anbieten, auch Dokumente abschließen 
 ## Templates gestalten
 
 Ein Agent kann ein Template direkt in der Instanz gestalten oder ändern: `list-templates`, dann `get-template` für die Quellen, `render-template-preview` mit den geänderten Teilen, um sie ohne Speichern zu prüfen (Fehler mit Zeile, Seitenzahl, Felder, die das Manifest erwartet, die openbill aber nicht kennt), und `update-template` zum Speichern. Mitgelieferte Templates sind schreibgeschützt: vorher im Template-Editor duplizieren. Soll stattdessen ein Coding-Agent an den Dateien in deinem eigenen Editor mit Live-Vorschau arbeiten, siehe [Template-Toolkit → Mit einem KI-Agenten arbeiten](/de/template-toolkit#mit-einem-ki-agenten-arbeiten).
+
+## Wiederkehrende Dokumente
+
+`create-recurring-document` legt einen Plan an (Name, `interval_months`, `timing` `advance` = vorschüssig oder `arrears` = nachträglich, `start_on`, optional `end_on`), mit einer ausgeblendeten Vorlage: neu (`type`, optional `customer_id`) oder als Kopie von `from_document_id`. Die Vorlage ist ein Dokument wie jedes andere: lesen und füllen mit `get-document` und `update-document` über `template_document_id` aus der Antwort. Texte, Gruppentitel, Positionsnamen und -beschreibungen dürfen `{month}`, `{year}` und `{period}` enthalten; jeder erzeugte Entwurf ersetzt sie durch seinen Leistungszeitraum. Der Scheduler erzeugt die Entwürfe an den Terminen; `generate-recurring-document` erzeugt den nächsten sofort. `update-recurring-document` ändert den Plan (Start, Intervall und Zeitpunkt nur bis zum ersten Entwurf) und pausiert ihn mit `paused: true`. Erzeugte Entwürfe schließt man wie jeden anderen mit `finalize-document` ab. Dieselben Pläne über HTTP: [REST-API](/de/api).
 
 ## Antworten und Fehler
 

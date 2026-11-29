@@ -714,6 +714,7 @@
     "overview.paid_month": "Paid in :month",
     "overview.paid_year": ":amount since the start of the year",
     "overview.recent": "Recently edited",
+    "overview.recurring_generated": "Generated from a template :when",
     "rendering.error.internal": "Internal error while rendering: :message",
     "rendering.error.limit": "The template exceeds the render limit (endless loop or too much output).",
     "rendering.error.memory": "The template needs more memory than allowed (too much data in variables, loops or filters).",

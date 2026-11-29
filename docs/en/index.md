@@ -120,7 +120,7 @@ landing:
       - { title: Line items in groups, text: 'Groups with subtotals, discounts per line in percent or euros, optional services in quotes, suggestions from earlier documents.', link: /en/documents }
       - { title: Liquid templates with a toolkit, text: 'Three built-in templates to start from, your own in the browser or your editor.', link: /en/template-toolkit }
       - { title: E-invoices built in, text: 'EN 16931, archived as PDF/A-3 with embedded ZUGFeRD/Factur-X XML.', link: /en/e-invoice }
-      - { title: REST API and MCP, text: 'Scoped tokens for scripts and integrations, 25 tools for AI agents.', link: /en/api }
+      - { title: REST API and MCP, text: 'Scoped tokens for scripts and integrations, 29 tools for AI agents.', link: /en/api }
       - { title: Self-hosted with Docker, text: 'One Compose stack, backups of two volumes, upgrades by image tag.', link: /en/backup }
   closing:
     title: Start with the setup guide.

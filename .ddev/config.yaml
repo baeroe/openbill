@@ -22,6 +22,11 @@ web_extra_exposed_ports:
     container_port: 5174
     http_port: 5175
     https_port: 5174
+# Laravel scheduler (app:generate-recurring hourly), like the s6 service "scheduler" in the Docker image
+web_extra_daemons:
+  - name: scheduler
+    command: php artisan schedule:work
+    directory: /var/www/html
 hooks:
   post-start:
     # separate database for Pest (phpunit.xml forces DB_DATABASE=testing)

@@ -33,6 +33,7 @@ Open <https://openbill.ddev.site/en/login> and log in with `ADMIN_EMAIL` / `ADMI
 | Mailpit | `ddev mailpit` |
 | Gotenberg (PDF) | `http://gotenberg:3000` inside the containers |
 | Database | `ddev mysql`, user/password/database `db` |
+| Scheduler | `php artisan schedule:work` as a DDEV daemon (`web_extra_daemons` in `.ddev/config.yaml`), starts with `ddev start` |
 | These docs | `ddev exec pnpm --dir docs dev` → `https://openbill.ddev.site:5174/en/` |
 
 Gotenberg runs hardened, because templates may come from untrusted packages: Chromium runs no JavaScript and may load only Gotenberg's own working files and `data:` URLs (`.ddev/docker-compose.gotenberg.yaml`; CI starts it with the same flags). `docker-compose.yml` runs it with the same switches, and all three places (DDEV, CI, Compose) use the same image pinned by digest; `tests/Feature/DockerSetupTest.php` fails when they drift apart.

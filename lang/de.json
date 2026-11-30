@@ -475,6 +475,8 @@
     "errors.template_in_use": "Dokumente benutzen dieses Template, deshalb lässt es sich nicht löschen.",
     "errors.text_no_positions": "Textdokumente haben keine Gruppen oder Positionen.",
     "errors.text_only": "Dieses Feld gibt es nur bei Textdokumenten.",
+    "errors.mail_not_text": "Textdokumente werden nicht verschickt und haben keinen Mailtext.",
+    "errors.document_type_not_sendable": "Nur Angebote, Auftragsbestätigungen, Rechnungen und Stornorechnungen lassen sich verschicken.",
     "errors.title": "Das hat nicht geklappt",
     "errors.toolkit_unavailable": "Das Template-Toolkit fehlt in dieser Installation. Führe `pnpm build` aus oder nutze das offizielle Docker-Image.",
     "errors.unknown": "Unbekannter Fehler.",
@@ -1059,6 +1061,7 @@
     "templates.view": "Ansehen",
     "templates.view_named": ":name ansehen",
     "text_block.kind.clause": "Klausel",
+    "text_block.kind.mail": "E-Mail",
     "text_block.kind.closing": "Schlusstext",
     "text_block.kind.intro": "Einleitung",
     "text_block.kind.note": "Hinweis",
@@ -1247,5 +1250,14 @@
     "recurring.timing_advance_hint": "Termin 1. Nov. → Zeitraum 1.–30. Nov.",
     "recurring.timing_arrears": "Nachträglich",
     "recurring.timing_arrears_hint": "Termin 1. Dez. → Zeitraum 1.–30. Nov.",
-    "recurring.type": "Dokumenttyp"
+    "recurring.type": "Dokumenttyp",
+    "mail.default.offer.subject": "Angebot {{ document.number }} von {{ org.name }}",
+    "mail.default.offer.body": "{% if contact.full_name != blank %}Guten Tag {{ contact.full_name }},{% else %}Guten Tag,{% endif %}\n\nanbei erhalten Sie unser Angebot {{ document.number }}{% if document.valid_until != blank %}, gültig bis zum {{ document.valid_until | date }}{% endif %}. Bei Fragen antworten Sie einfach auf diese E-Mail.\n\nViele Grüße\n{{ org.name }}",
+    "mail.default.confirmation.subject": "Auftragsbestätigung {{ document.number }} von {{ org.name }}",
+    "mail.default.confirmation.body": "{% if contact.full_name != blank %}Guten Tag {{ contact.full_name }},{% else %}Guten Tag,{% endif %}\n\nvielen Dank für Ihren Auftrag. Anbei erhalten Sie unsere Auftragsbestätigung {{ document.number }}.\n\nViele Grüße\n{{ org.name }}",
+    "mail.default.invoice.subject": "Rechnung {{ document.number }} von {{ org.name }}",
+    "mail.default.invoice.body": "{% if contact.full_name != blank %}Guten Tag {{ contact.full_name }},{% else %}Guten Tag,{% endif %}\n\nanbei erhalten Sie unsere Rechnung {{ document.number }} über {{ document.gross_total | money }}.{% if document.due_date != blank %} Bitte zahlen Sie bis zum {{ document.due_date | date }}.{% endif %}\n\nViele Grüße\n{{ org.name }}",
+    "mail.default.cancellation.subject": "Stornorechnung {{ document.number }} von {{ org.name }}",
+    "mail.default.cancellation.body": "{% if contact.full_name != blank %}Guten Tag {{ contact.full_name }},{% else %}Guten Tag,{% endif %}\n\nanbei erhalten Sie die Stornorechnung {{ document.number }}{% if document.source_number != blank %} zur Rechnung {{ document.source_number }}{% endif %}.\n\nViele Grüße\n{{ org.name }}",
+    "mail.render_failed": "Betreff oder Text der E-Mail enthält einen Fehler."
 }

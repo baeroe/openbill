@@ -25,7 +25,7 @@ use App\State\Provider\TextBlockProvider;
             paginationEnabled: false,
             middleware: ApiMiddleware::READ,
             provider: TextBlockProvider::class,
-            parameters: ['kind' => new QueryParameter(description: 'intro, closing, payment, note or clause')],
+            parameters: ['kind' => new QueryParameter(description: 'intro, closing, payment, note, clause or mail')],
         ),
         new Get(uriTemplate: '/text-blocks/{id}', middleware: ApiMiddleware::READ, provider: TextBlockProvider::class),
         new Post(uriTemplate: '/text-blocks', middleware: ApiMiddleware::WRITE, read: false, deserialize: false, processor: TextBlockProcessor::class),

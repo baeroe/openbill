@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ComplianceProfile;
+use App\Enums\DocumentType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -48,5 +49,25 @@ class DocumentTypeSetting extends Model
     public function closingBlock(): BelongsTo
     {
         return $this->belongsTo(TextBlock::class, 'default_closing_block_id');
+    }
+
+    /**
+     * Mail subject and text a new draft of this type starts with (text documents are never mailed: none).
+     *
+     * @return array{mail_subject: string|null, mail_body: string|null}
+     */
+    public function mailDefaults(DocumentType $type): array
+    {
+        if ($type === DocumentType::Text) {
+            return ['mail_subject' => null, 'mail_body' => null];
+        }
+
+        return ['mail_subject' => $this->mail_subject, 'mail_body' => $this->mailBlock?->body];
+    }
+
+    /** @return BelongsTo<TextBlock, $this> */
+    public function mailBlock(): BelongsTo
+    {
+        return $this->belongsTo(TextBlock::class, 'default_mail_block_id');
     }
 }

@@ -6,13 +6,13 @@ Unter **Einstellungen** stehen deine Firma, die Dokumenttypen, die Kundennummern
 
 ![Einstellungen der Organisation](/screenshots/de/settings-organization.png)
 
-Name, Adresse, Logo (PNG, JPEG, GIF, WebP oder SVG, höchstens 1 MB – ohne Logo zeigen die Templates den Namen), Besteuerung (Regelbesteuerung oder Kleinunternehmer nach § 19 UStG), USt-ID, Steuernummer, **Registernummer** (`registration_id`, z. B. der Handelsregistereintrag), Bank- und Kontaktdaten, die Standard-Dokumentsprache und die eigenen Felder der Organisation. Fehlende Angaben des E-Rechnungs-Profils erscheinen in der Prüfanzeige des Dokument-Editors; ein Klick dort öffnet diese Seite am richtigen Feld. Ein neues Logo behält die alte Datei für abgeschlossene Dokumente; `app:prune-images` entfernt alte Logos, auf die nichts mehr verweist (siehe [Eigene Felder](/de/custom-fields#typen)).
+Name, Adresse, Logo (PNG, JPEG, GIF, WebP oder SVG, höchstens 1 MB – ohne Logo zeigen die Templates den Namen), Besteuerung (Regelbesteuerung oder Kleinunternehmer nach § 19 UStG), USt-ID, Steuernummer, **Registernummer** (`registration_id`, z. B. der Handelsregistereintrag), Bank- und Kontaktdaten, die Standard-Dokumentsprache und die eigenen Felder der Organisation. **Antworten an** (`mail_reply_to`) ist die Adresse, an die Antworten auf verschickte Dokumente gehen; leer heißt: die E-Mail der Organisation. Ob openbill überhaupt Mails senden kann, bestimmen die Variablen `MAIL_*` des Servers (`mail_configured`, Absender `mail_from` in `GET /api/organization`). Fehlende Angaben des E-Rechnungs-Profils erscheinen in der Prüfanzeige des Dokument-Editors; ein Klick dort öffnet diese Seite am richtigen Feld. Ein neues Logo behält die alte Datei für abgeschlossene Dokumente; `app:prune-images` entfernt alte Logos, auf die nichts mehr verweist (siehe [Eigene Felder](/de/custom-fields#typen)).
 
 Das E-Rechnungs-Profil braucht die USt-ID oder die Registernummer; bei Reverse Charge und Ausfuhr von Waren die USt-ID, bei Dienstleistungen an Kunden außerhalb der EU die Registernummer (die USt-IDs dürfen in dieser E-Rechnung nicht stehen).
 
 ## Dokumenttypen
 
-Die Karten *Angebot* und *Auftragsbestätigung* haben außerdem die Vorgabe **Anlagen** für neue Entwürfe (siehe [Anlagen](/de/text-documents#anlagen-an-angeboten)). Textdokumente haben eine eigene Karte nur mit Nummernkreis und Template (siehe [Textdokumente](/de/text-documents)). Je Typ: das **Prüfprofil** (Basis oder E-Rechnung EN 16931 für Rechnungen und Stornos), der **Nummernkreis** und die **Vorgaben** für neue Dokumente (Template, Zahlungsziel, Gültigkeit, Einleitung und Schlusstext).
+Die Karten *Angebot* und *Auftragsbestätigung* haben außerdem die Vorgabe **Anlagen** für neue Entwürfe (siehe [Anlagen](/de/text-documents#anlagen-an-angeboten)). Textdokumente haben eine eigene Karte nur mit Nummernkreis und Template (siehe [Textdokumente](/de/text-documents)). Je Typ: das **Prüfprofil** (Basis oder E-Rechnung EN 16931 für Rechnungen und Stornos), der **Nummernkreis** und die **Vorgaben** für neue Dokumente (Template, Zahlungsziel, Gültigkeit, Einleitung und Schlusstext und – außer bei Textdokumenten – der Mail-Betreff `mail_subject` und der Mailtext `default_mail_block_id`, ein Textbaustein der Art *E-Mail*; siehe [Mailtext](/de/documents#mailtext)).
 
 Muster nutzen `{YYYY}`, `{YY}`, `{MM}` und eine laufende Nummer `{0000}` (so viele Stellen wie Nullen). Mit „Jedes Jahr wieder bei 1 anfangen“ muss das Muster das Jahr enthalten. Die Vorschau neben dem Muster kommt vom Server und zeigt die nächste Nummer genau so, wie sie beim Abschließen vergeben würde. „Nächste laufende Nummer“ setzt einen bestehenden Nummernkreis fort; schon vergebene Nummern werden übersprungen.
 
@@ -31,7 +31,7 @@ Löschen **archiviert** einen Satz oder eine Einheit: Er verschwindet aus der Au
 ## Textbausteine
 
 ::: v-pre
-Wiederverwendbare Texte für Einleitung, Schluss, Zahlungsbedingungen und Hinweise sowie **Klauseln**, die du in [Textdokumente](/de/text-documents#klauseln) an der Cursorposition einfügst. Sie dürfen Liquid-Platzhalter wie `{{ customer.name }}` oder `{{ document.due_date | date }}` enthalten, die beim Rendern ausgefüllt werden. Ein Textbaustein kann Vorgabe eines Dokumenttyps sein.
+Wiederverwendbare Texte für Einleitung, Schluss, Zahlungsbedingungen und Hinweise sowie **Klauseln**, die du in [Textdokumente](/de/text-documents#klauseln) an der Cursorposition einfügst. Sie dürfen Liquid-Platzhalter wie `{{ customer.name }}` oder `{{ document.due_date | date }}` enthalten, die beim Rendern ausgefüllt werden. Textbausteine der Art **E-Mail** sind Mailtexte: reiner Text, die Platzhalter werden beim Rendern der Mail gefüllt (siehe [Mailtext](/de/documents#mailtext)). Ein Textbaustein kann Vorgabe eines Dokumenttyps sein.
 :::
 
 ## Benutzer

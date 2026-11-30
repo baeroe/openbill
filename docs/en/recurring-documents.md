@@ -41,7 +41,9 @@ Texts in the template can contain placeholders. They are replaced in the generat
 | `{period}` | Nov 1, 2026 – Nov 30, 2026 | 01.11.2026 – 30.11.2026 |
 :::
 
-The language is the document's language. Placeholders work in the introduction and closing text, group titles, position names and descriptions, the title and text of a text document and custom fields of the types text and long text. Other words in braces stay as they are. Example: a position `Monitoring {month} {year}` becomes `Monitoring November 2026`.
+::: v-pre
+The language is the document's language. Placeholders work in the introduction and closing text, group titles, position names and descriptions, the title and text of a text document, the [mail subject and text](/en/documents#mail-text) and custom fields of the types text and long text. Other words in braces stay as they are. Example: a position `Monitoring {month} {year}` becomes `Monitoring November 2026`. Liquid in the mail text is left alone: `Monitoring {month} {year} – {{ document.number }}` becomes `Monitoring November 2026 – {{ document.number }}`, and the number is filled in when the mail is rendered.
+:::
 
 ## The card “Recurrence”
 

@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 
 final class UpdateOrganization
 {
-    private const STRINGS = ['name', 'street', 'zip', 'city', 'country', 'vat_id', 'tax_number', 'registration_id', 'iban', 'bic', 'bank_name', 'email', 'phone', 'website'];
+    private const STRINGS = ['name', 'street', 'zip', 'city', 'country', 'vat_id', 'tax_number', 'registration_id', 'iban', 'bic', 'bank_name', 'email', 'phone', 'website', 'mail_reply_to'];
 
     /**
      * @param  array<string, mixed>  $input
@@ -42,6 +42,8 @@ final class UpdateOrganization
             'email' => ['sometimes', 'nullable', 'email', 'max:255'],
             'phone' => ['sometimes', 'nullable', 'string', 'max:64'],
             'website' => ['sometimes', 'nullable', 'string', 'max:255'],
+            // empty: replies go to email
+            'mail_reply_to' => ['sometimes', 'nullable', 'email', 'max:255'],
             'taxation_mode' => ['sometimes', Rule::enum(TaxationMode::class)],
             'locale' => ['sometimes', Rule::in(['en', 'de'])],
             'custom' => ['sometimes', 'array'],

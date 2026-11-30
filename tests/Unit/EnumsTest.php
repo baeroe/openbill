@@ -35,7 +35,7 @@ it('uses the exact values from the spec', function (string $enum, array $values)
     'tax treatments' => [TaxTreatment::class, ['domestic', 'eu_reverse_charge', 'third_country']],
     'profiles' => [ComplianceProfile::class, ['basic', 'en16931']],
     'token abilities' => [TokenAbility::class, ['api:read', 'api:write', 'mcp', 'templates:render', 'templates:write']],
-    'text block kinds' => [TextBlockKind::class, ['intro', 'closing', 'payment', 'note', 'clause']],
+    'text block kinds' => [TextBlockKind::class, ['intro', 'closing', 'payment', 'note', 'clause', 'mail']],
     'actor types' => [ActorType::class, ['user', 'token', 'system']],
     'event actions' => [EventAction::class, ['created', 'updated', 'finalized', 'status_changed', 'converted', 'converted_from', 'cancelled', 'duplicated', 'generated', 'deleted']],
     'recurring timings' => [RecurringTiming::class, ['advance', 'arrears']],

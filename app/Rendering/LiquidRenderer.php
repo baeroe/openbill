@@ -89,6 +89,25 @@ final class LiquidRenderer
     }
 
     /**
+     * Plain text (mail subject and text): the same sandbox, filters and limits, but the context is not
+     * HTML-escaped (an "&" stays "&"). The part of a returned error means nothing; callers use line and message.
+     *
+     * @param  array<string, mixed>  $context  raw values (ContextBuilder::build()->data)
+     */
+    public function renderText(string $source, array $context, string $locale): string|RenderError
+    {
+        $errors = [];
+        $env = new RenderEnv(
+            $locale,
+            [],
+            RenderEnv::deadlineIn((int) config('openbill.rendering.max_seconds')),
+            RenderEnv::memoryCeilingIn((int) config('openbill.rendering.max_memory_bytes')),
+        );
+
+        return $this->part(RenderPart::Body, $source, $context, $env, $errors) ?? $errors[0];
+    }
+
+    /**
      * One Liquid part; null (and an entry in $errors) when it fails.
      *
      * @param  array<string, mixed>  $data

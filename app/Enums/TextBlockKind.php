@@ -9,4 +9,5 @@ enum TextBlockKind: string
     case Payment = 'payment';
     case Note = 'note';
     case Clause = 'clause';
+    case Mail = 'mail';
 }

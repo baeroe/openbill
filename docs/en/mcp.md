@@ -50,7 +50,7 @@ An `mcp` token can do everything the tools offer, including finalizing documents
 | `list-customers`, `get-customer` | Customers with contacts; search and pages |
 | `create-customer`, `update-customer` | Create or change a customer; `contacts` is the complete list |
 | `list-documents`, `get-document` | Documents in short form with filters; one document completely, with totals and open issues (finalized public texts also with `public_url`) |
-| `create-document`, `update-document` | Create a draft (offer, confirmation, invoice, text) or change it; text documents take `title`, `body` (Markdown), `slug` and `is_public` instead of groups, quotes and confirmations `attachments` (short names of finalized text documents); `groups` replaces all groups and positions, a position can carry a discount (`discount_type` `percent` or `amount`, `discount_value`) |
+| `create-document`, `update-document` | Create a draft (offer, confirmation, invoice, text) or change it; text documents take `title`, `body` (Markdown), `slug` and `is_public` instead of groups, quotes and confirmations `attachments` (short names of finalized text documents); `groups` replaces all groups and positions, a position can carry a discount (`discount_type` `percent` or `amount`, `discount_value`); all types except text take the mail text `mail_subject` and `mail_body` |
 | `duplicate-document` | Copy a document into a new draft |
 | `finalize-document` | Check, assign the number, archive the PDF (and the e-invoice XML) – cannot be undone |
 | `set-document-status` | Accepted, rejected, done, paid, back to open |
@@ -60,8 +60,8 @@ An `mcp` token can do everything the tools offer, including finalizing documents
 | `list-field-definitions`, `save-field-definition` | Custom fields: list, create, change |
 | `list-templates`, `get-template`, `update-template` | Templates with their Liquid and CSS sources; built-in ones are read-only |
 | `render-template-preview` | Liquid errors with line, page count, missing fields and a text excerpt – never HTML |
-| `get-settings`, `update-organization` | Organization, document types and customer numbering; change the organization |
-| `list-tax-rates-and-units`, `list-text-blocks` | Ids of tax rates and units for positions, reusable texts (intro, closing, payment, note, clause) |
+| `get-settings`, `update-organization` | Organization (with the reply-to address `mail_reply_to` and `mail_configured`), document types (with the mail defaults) and customer numbering; change the organization |
+| `list-tax-rates-and-units`, `list-text-blocks` | Ids of tax rates and units for positions, reusable texts (intro, closing, payment, note, clause, mail) |
 | `list-recurring-documents` | Recurring plans with interval, timing, next runs and their service periods, filtered by customer and type |
 | `create-recurring-document`, `update-recurring-document` | Create a plan with a new template or a copy of `from_document_id`; change it, `paused` pauses or resumes it. Deleting a plan is only possible in the app or through the REST API |
 | `generate-recurring-document` | Generate the draft of the next run now and return it |

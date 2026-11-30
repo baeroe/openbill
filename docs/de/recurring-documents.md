@@ -41,7 +41,9 @@ Texte der Vorlage können Platzhalter enthalten. Im erzeugten Entwurf werden sie
 | `{period}` | 01.11.2026 – 30.11.2026 | Nov 1, 2026 – Nov 30, 2026 |
 :::
 
-Die Sprache ist die Sprache des Dokuments. Platzhalter wirken in Einleitung und Schlusstext, Gruppentiteln, Bezeichnung und Beschreibung von Positionen, Titel und Text eines Textdokuments und eigenen Feldern der Typen Text und langer Text. Andere Wörter in geschweiften Klammern bleiben stehen. Beispiel: Aus der Position `Monitoring {month} {year}` wird `Monitoring November 2026`.
+::: v-pre
+Die Sprache ist die Sprache des Dokuments. Platzhalter wirken in Einleitung und Schlusstext, Gruppentiteln, Bezeichnung und Beschreibung von Positionen, Titel und Text eines Textdokuments, [Betreff und Text der Mail](/de/documents#mailtext) und eigenen Feldern der Typen Text und langer Text. Andere Wörter in geschweiften Klammern bleiben stehen. Beispiel: Aus der Position `Monitoring {month} {year}` wird `Monitoring November 2026`. Liquid im Mailtext bleibt stehen: Aus `Monitoring {month} {year} – {{ document.number }}` wird `Monitoring November 2026 – {{ document.number }}`, die Nummer kommt beim Rendern der Mail dazu.
+:::
 
 ## Die Karte „Wiederholung“
 

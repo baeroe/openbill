@@ -87,6 +87,7 @@ Paths come in two forms. **Validation** uses the position in the request: `group
 | Documents | `GET/POST /api/documents` (`?type= &status= &customer_id= &q= &date_from= &date_to= &sort=`), `GET/PATCH/DELETE /api/documents/{id}` |
 | Document actions | `POST /api/documents/{id}/finalize`, `…/status` (`{"status": "accepted"}`), `…/convert` (`{"type": "invoice"}`), `…/cancel`, `…/duplicate` |
 | Downloads | `GET /api/documents/{id}/pdf` (`?inline=1`), `GET /api/documents/{id}/xml` |
+| Mail preview | `GET /api/documents/{id}/mail-preview` (see [Previews](#previews)) |
 | Recurring documents | `GET/POST /api/recurring-documents` (`?customer_id= &type=`), `GET/PATCH/DELETE /api/recurring-documents/{id}`, `POST …/{id}/pause`, `…/resume`, `…/generate` (see [below](#recurring-documents)) |
 | Position suggestions | `GET /api/position-suggestions` (`?q= &limit=`) |
 | Custom fields | `GET/POST /api/field-definitions` (`?scope= &doc_type=`), `GET/PATCH/DELETE /api/field-definitions/{id}` |
@@ -204,6 +205,8 @@ The template is a hidden document: it never shows up in `GET /api/documents` and
 ```bash
 curl -s "${H[@]}" -X POST "$OPENBILL_URL/api/render" -d '{"scenario": "long_invoice", "locale": "en"}' | jq .errors
 ```
+
+`GET /api/documents/{id}/mail-preview` renders the [mail text](/en/documents#mail-text) of a document as it is saved (nothing is stored or sent; read rights are enough). The answer: `subject` and `body` as plain text, `errors` (`[{path, line, message}]`, path `mail_subject` or `mail_body`; the part with the error is empty), `to` (suggested recipients: the current email of the document's contact, else of the customer, else the one in the snapshot), `reply_to`, `attachments` (`[{filename, kind}]`, `kind` `pdf`, `xml` or `attachment`), `can_send` and `reason`. Drafts only get subject and text (`reason` `document_not_finalized`); for finalized documents `reason` is `mail_not_configured`, `mail_reply_to_missing`, `mail_render_failed` or, until sending is available, `sending_not_available`. Text documents answer `409` `document_type_not_sendable`. Documents take `mail_subject` (at most 255 characters) and `mail_body` (at most 20,000) like the other draft fields (`422` on text documents), document types `mail_subject` and `default_mail_block_id` (a text block with `kind` `mail`), the organization `mail_reply_to`.
 
 `GET /api/render/sources` lists the sample scenarios and recent documents, `GET /api/render/schema` the fields a template can use per level (`?document_type=invoice` filters custom fields).
 

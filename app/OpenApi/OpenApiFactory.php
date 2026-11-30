@@ -81,6 +81,13 @@ final class OpenApiFactory implements OpenApiFactoryInterface
                 summary: 'Downloads the e-invoice XML of a finalized document.',
                 parameters: [$id],
             )),
+            '/api/documents/{id}/mail-preview' => new PathItem(get: new Operation(
+                operationId: 'getDocumentMailPreview',
+                tags: ['Document'],
+                responses: self::responses(self::json('to (list), reply_to, subject, body (plain text, Liquid rendered), attachments [{filename, kind: pdf|xml|attachment}], can_send, reason (document_not_finalized, mail_not_configured, mail_reply_to_missing, mail_render_failed, sending_not_available), errors [{path, line, message}]. Drafts: subject and body only. Text documents: 409 document_type_not_sendable.')),
+                summary: 'Renders the mail subject and text of a document (nothing is saved or sent).',
+                parameters: [$id],
+            )),
             '/api/templates/{id}/package' => new PathItem(get: new Operation(
                 operationId: 'getTemplatePackage',
                 tags: ['Template'],

@@ -146,7 +146,8 @@ final class DeliverMail
      */
     public static function serverResponse(string $debug): ?string
     {
-        return preg_match_all('/^< (250[ -].*)$/m', $debug, $m) > 0 ? mb_substr(trim((string) end($m[1])), 0, 500) : null;
+        // Symfony prefixes each line with a timestamp: "[2026-11-30T15:26:01.888555Z] < 250 2.0.0 Ok: queued as …"
+        return preg_match_all('/^(?:\[[^\]]*\] )?< (250[ -].*?)\r?$/m', $debug, $m) > 0 ? mb_substr(trim((string) end($m[1])), 0, 500) : null;
     }
 
     private function attempt(SentMail $mail, string $error): void

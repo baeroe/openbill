@@ -209,6 +209,8 @@ describe('the job', function () {
     it('reads the acceptance of the SMTP server from the dialogue', function () {
         expect(DeliverMail::serverResponse("> DATA\n< 354 End data with <CR><LF>.<CR><LF>\n> .\n< 250 2.0.0 Ok: queued as 4F3D\n> QUIT\n< 221 Bye"))
             ->toBe('250 2.0.0 Ok: queued as 4F3D')
+            ->and(DeliverMail::serverResponse("[2026-11-30T15:26:01.836520Z] < 354 Start mail input\n[2026-11-30T15:26:01.888555Z] < 250 2.0.0 Ok: queued as 2jqOP\n"))
+            ->toBe('250 2.0.0 Ok: queued as 2jqOP')
             ->and(DeliverMail::serverResponse(''))->toBeNull();
     });
 

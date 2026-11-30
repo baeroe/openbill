@@ -24,6 +24,8 @@ import { ReadOnlyNotice } from './read-only-notice';
 import { RecurringCard, RecurringSourceNotice } from './recurring-card';
 import { TextsSection } from './texts-section';
 import { AttachmentsSection } from './attachments-section';
+import { MailSection } from './mail-section';
+import { isSendable, MailsCard, SendButton } from './mails-card';
 import { PublishCard, TextBody } from './text-document';
 import { TotalsPanel } from './totals-panel';
 
@@ -69,6 +71,7 @@ export function Editor({ document, context }: { document: DocumentDetail; contex
                         </Button>
                     )}
                     <EditorActions document={document} context={context} actions={actions} />
+                    {isSendable(document) && <SendButton document={document} />}
                 </EditorHeader>
                 <ChainBar chain={context.chain} currentId={document.id} />
                 <ReadOnlyNotice document={document} saveState={saveState} />
@@ -99,6 +102,8 @@ export function Editor({ document, context }: { document: DocumentDetail; contex
                         {(draft.type === 'offer' || draft.type === 'confirmation') && (
                             <AttachmentsSection draft={draft} document={document} readOnly={readOnly} messages={messages} update={update} />
                         )}
+                        {!readOnly && <MailSection draft={draft} document={document} messages={messages} update={update} />}
+                        {isSendable(document) && <MailsCard document={document} />}
                     </>
                 )}
                 {!readOnly && <CompliancePanel issues={issues} profile={isText ? null : context.profile} customerId={draft.customer_id} onJump={jump} />}

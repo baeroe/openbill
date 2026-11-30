@@ -257,7 +257,7 @@ describe('server state', () => {
         const payload = ops.toPayload(ops.fromDocument(detail));
 
         expect(Object.keys(payload).sort()).toEqual(
-            ['attachments', 'closing', 'contact_id', 'custom', 'customer_id', 'date', 'due_date', 'groups', 'intro', 'locale', 'service_date', 'service_date_end', 'template_id', 'valid_until'].sort(),
+            ['attachments', 'closing', 'contact_id', 'custom', 'customer_id', 'date', 'due_date', 'groups', 'intro', 'locale', 'mail_body', 'mail_subject', 'service_date', 'service_date_end', 'template_id', 'valid_until'].sort(),
         );
     });
 
@@ -314,6 +314,15 @@ describe('text documents', () => {
         const base = { ...fromDocument({ id: 'x', type: 'invoice', status: 'draft', groups: [], custom: {} } as never), title: null };
         expect('title' in toPayload(base)).toBe(false);
         expect(toPayload({ ...base, type: 'text', title: 'T', body: 'B', slug: 's', is_public: true })).toMatchObject({ title: 'T', body: 'B', slug: 's', is_public: true });
+    });
+
+    it('sends the mail fields for every type but text, null as empty', async () => {
+        const { fromDocument, toPayload } = await import('./ops');
+        const invoice = fromDocument({ id: 'x', type: 'invoice', status: 'draft', groups: [], custom: {}, mail_subject: null, mail_body: 'Hallo' } as never);
+        expect(toPayload(invoice)).toMatchObject({ mail_subject: '', mail_body: 'Hallo' });
+        const text = fromDocument({ id: 'x', type: 'text', status: 'draft', groups: [], custom: {} } as never);
+        expect('mail_subject' in toPayload(text)).toBe(false);
+        expect('mail_body' in toPayload(text)).toBe(false);
     });
 });
 

@@ -1,9 +1,10 @@
-import { ImagePlus, Trash2 } from 'lucide-react';
+import { CircleCheck, ImagePlus, MailWarning, Send, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useFieldDefinitions } from '@/api/fields';
 import { logoUrl, removeLogo, saveOrganization, uploadLogo, useOrganization, type Organization, type OrganizationInput } from '@/api/settings';
 import { CustomFieldInput } from '@/components/custom-field-input';
-import { Button, ButtonLink, CardHead, ErrorState, Select, Skeleton, TextInput, cx } from '@/components/ui';
+import { sendTestMail } from '@/api/mails';
+import { Button, ButtonLink, CardHead, ErrorState, Notice, Select, Skeleton, TextInput, cx } from '@/components/ui';
 import { SettingsCard } from './settings-card';
 import { jumpTo } from '@/editor/jump';
 import { ApiError, errorMessage } from '@/lib/api';
@@ -42,6 +43,7 @@ function OrganizationForm({ saved }: { saved: Organization }) {
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [pending, setPending] = useState(false);
     const [logoPending, setLogoPending] = useState(false);
+    const [testPending, setTestPending] = useState(false);
     const fields = useFieldDefinitions('org');
     const logoInput = useRef<HTMLInputElement>(null);
     const dirty = JSON.stringify(org) !== JSON.stringify(inputOf(saved));
@@ -63,6 +65,18 @@ function OrganizationForm({ saved }: { saved: Organization }) {
             toast.error(errorMessage(error));
         } finally {
             setPending(false);
+        }
+    };
+
+    const testMail = async () => {
+        setTestPending(true);
+        try {
+            const mail = await sendTestMail();
+            toast.success(t('settings.test_mail_sent', { to: mail.to.join(', ') }));
+        } catch (error) {
+            toast.error(errorMessage(error));
+        } finally {
+            setTestPending(false);
         }
     };
 
@@ -163,6 +177,28 @@ function OrganizationForm({ saved }: { saved: Organization }) {
                         <option value="de">Deutsch</option>
                         <option value="en">English</option>
                     </Select>
+                </div>
+            </SettingsCard>
+
+            <SettingsCard aria-labelledby="org-mail">
+                <CardHead titleId="org-mail" title={t('settings.mail')} description={t('settings.mail_text')} />
+                <div className="grid gap-4">
+                    {saved.mail_configured ? (
+                        <Notice tone="ok" icon={<CircleCheck />}>
+                            {t('settings.mail_configured', { from: saved.mail_from })}
+                        </Notice>
+                    ) : (
+                        <Notice tone="warn" icon={<MailWarning />}>
+                            {t('settings.mail_not_configured')}
+                        </Notice>
+                    )}
+                    {text('mail_reply_to', t('settings.mail_reply_to'), { type: 'email', placeholder: org.email, hint: t('settings.mail_reply_to_hint'), path: 'org.mail_reply_to' })}
+                    <div className="flex flex-wrap items-center gap-3">
+                        <Button size="sm" icon={<Send />} pending={testPending} disabled={!saved.mail_configured || dirty} onClick={() => void testMail()}>
+                            {t('settings.test_mail')}
+                        </Button>
+                        <span className="text-xs text-muted">{dirty ? t('settings.test_mail_save_first') : t('settings.test_mail_hint', { to: saved.mail_reply_to || saved.email || '–' })}</span>
+                    </div>
                 </div>
             </SettingsCard>
 

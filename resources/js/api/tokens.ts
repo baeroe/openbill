@@ -3,7 +3,7 @@ import { api } from '@/lib/api';
 import { keys } from './keys';
 
 /** Abilities the settings page gives; templates:write (toolkit, one template) comes from the template editor. */
-export const TOKEN_ABILITIES = ['mcp', 'api:read', 'api:write', 'templates:render'] as const;
+export const TOKEN_ABILITIES = ['mcp', 'api:read', 'api:write', 'documents:send', 'templates:render'] as const;
 export type TokenAbility = (typeof TOKEN_ABILITIES)[number] | 'templates:write';
 
 /** One token of the signed-in user (GET /api/tokens); the secret is never part of it. */

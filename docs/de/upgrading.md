@@ -32,6 +32,7 @@ Alle Versionen und ihre Änderungen: https://github.com/baeroe/openbill/releases
 - **Queue-Worker:** Das Image betreibt jetzt `php artisan queue:work` neben dem Scheduler und nutzt `QUEUE_CONNECTION=database` (bisher `sync`). In der Compose-Datei ist nichts zu ändern; ein eigener PHP-Server braucht einen laufenden `php artisan queue:work`. https://openbill.dev/de/setup#e-mail
 - **Neue Variablen** `MAIL_MAILER` (Standard `log`, sendet nichts), `MAIL_HOST`, `MAIL_PORT`, `MAIL_SCHEME`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` in beiden Compose-Dateien und `.env.docker.example`. Übernimm sie in deine Compose-Datei, wenn du sie kopiert hast.
 - **Neue Token-Fähigkeit `documents:send`:** Bestehende Tokens können nicht senden; gib einem Agenten einen neuen Token damit.
+- **Senden in der App:** Der Editor eines Entwurfs hat den Abschnitt *E-Mail* (Betreff, Text, Textbausteine, gerendertes Ergebnis); abgeschlossene Dokumente haben **Senden** (Dialog mit Empfängern, Kopie an mich, Betreff, Text und Anhängen) und die Karte **Versand** mit jeder E-Mail, **Erneut senden** und der `.eml`. Einstellungen: Antwortadresse, Testmail und Mail-Status (Organisation), Mail-Vorgaben je Dokumenttyp, die Fähigkeit *Dokumente senden* für neue Tokens. https://openbill.dev/de/documents#dokument-editor
 
 ### 0.6.0
 

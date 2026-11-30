@@ -40,6 +40,8 @@ export const keys = {
     recurringDocuments: (customerId: string | null, page: number) => apiUrl('/api/recurring-documents', { customer_id: customerId, page, itemsPerPage: PAGE_SIZE }),
     recurringDocument: (id: string) => `/api/recurring-documents/${id}`,
     documentXml: (id: string) => `/api/documents/${id}/xml`,
+    mailPreview: (id: string) => `/api/documents/${id}/mail-preview`,
+    mailEml: (id: string) => `/api/mails/${id}/eml`,
     documentPdf: (id: string) => `/api/documents/${id}/pdf?inline=1`,
     templates: () => '/api/templates',
     template: (id: string) => `/api/templates/${id}`,

@@ -1,4 +1,5 @@
 /** Shapes of the REST API (phase 4, docs/superpowers/plans/2026-10-11-phase-04-api.md "Interfaces"). Amounts are strings. */
+import type { MailShort } from './mails';
 import type { RecurringPlan } from './recurring';
 
 export type DocumentType = 'offer' | 'confirmation' | 'invoice' | 'cancellation' | 'text';
@@ -180,6 +181,9 @@ export type DocumentDetail = DocumentSummary & {
     /** Not for text documents: mail subject/text (Liquid); null or '' = the default of the document type. */
     mail_subject?: string | null;
     mail_body?: string | null;
+    /** Not for text documents: when the newest mail went out, and the mails (newest first, short form). */
+    last_sent_at?: string | null;
+    mails?: MailShort[];
     template_id: string | null;
     custom: CustomValues;
     groups: ApiGroup[];

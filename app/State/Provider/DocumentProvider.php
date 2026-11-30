@@ -31,7 +31,8 @@ final class DocumentProvider implements ProviderInterface
         $request = ApiContext::request($context);
         $filters = DocumentQuery::validate($request->query());
         $query = InvoiceBalance::withCancelled(DocumentQuery::sorted(DocumentQuery::filtered($filters, now()->toDateString()), (string) ($filters['sort'] ?? '-date')))
-            ->with(['customer' => fn ($customer) => $customer->withTrashed()]);
+            ->with(['customer' => fn ($customer) => $customer->withTrashed()])
+            ->withMax('mails', 'sent_at');
 
         return Paginate::query($query, $request, fn (Document $document): DocumentResource => DocumentResource::fromModel($document));
     }

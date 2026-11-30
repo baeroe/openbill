@@ -24,4 +24,10 @@ enum EventAction: string
     /** On a draft generated from a recurring document: recurring_document_id, period_start, period_end. */
     case Generated = 'generated';
     case Deleted = 'deleted';
+
+    /** A mail of the document was accepted by the mail server: mail_id, to, subject, attachments with SHA, message_id. */
+    case Sent = 'sent';
+
+    /** A mail of the document failed for good: mail_id, to, error. */
+    case SendFailed = 'send_failed';
 }

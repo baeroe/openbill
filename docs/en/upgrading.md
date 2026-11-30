@@ -28,6 +28,10 @@ All versions and their changes: https://github.com/baeroe/openbill/releases
 
 - **Mail text:** quotes, order confirmations, invoices and cancellations have a mail subject and text (Liquid, plain text), with defaults per document type (subject and a text block of the new kind *Email*) and built-in texts in English and German. Recurring templates replace their placeholders in it. `GET /api/documents/{id}/mail-preview` renders it. The organization has a reply-to address. A migration adds the columns; sending follows in a later step. https://openbill.dev/en/documents#mail-text
 - **`MAIL_FROM_ADDRESS`** has no made-up default anymore: without it openbill reports mail as not configured.
+- **Sending by email:** finalized documents can be mailed (REST `POST /api/documents/{id}/send`, MCP `send-document`), every mail is kept in an immutable mail log with `.eml`, Message-ID and the answer of the mail server (`GET /api/mails`, MCP `list-mails`). A migration adds the table `mails`. https://openbill.dev/en/email
+- **Queue worker:** the image now runs `php artisan queue:work` next to the scheduler and uses `QUEUE_CONNECTION=database` (was `sync`). Nothing to change in the Compose file; your own PHP server needs a running `php artisan queue:work`. https://openbill.dev/en/setup#email
+- **New variables** `MAIL_MAILER` (default `log`, sends nothing), `MAIL_HOST`, `MAIL_PORT`, `MAIL_SCHEME`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` in both Compose files and `.env.docker.example`. Take them over into your Compose file if you copied it.
+- **New token ability `documents:send`:** existing tokens cannot send; give an agent a new token with it.
 
 ### 0.6.0
 

@@ -28,7 +28,7 @@ Amounts and quantities are exact decimals. Through the API they are sent as stri
 
 ## Mail text
 
-Quotes, order confirmations, invoices and cancellations carry the **subject** and **text** of the mail that sends them (sending itself follows in a later version; the text can already be prepared and checked). A new draft starts with the defaults of its document type: the subject field and the text block of the kind *Email* (see [Settings](/en/settings#document-types)). Duplicating copies the mail text, converting (e.g. quote → order confirmation) starts with the defaults of the new type, and [recurring documents](/en/recurring-documents#placeholders) replace `{month}`, `{year}` and `{period}` in it. Like everything else, the mail text is locked once the document is finalized.
+Quotes, order confirmations, invoices and cancellations carry the **subject** and **text** of the mail that sends them (sending: see [Email](/en/email)). A new draft starts with the defaults of its document type: the subject field and the text block of the kind *Email* (see [Settings](/en/settings#document-types)). Duplicating copies the mail text, converting (e.g. quote → order confirmation) starts with the defaults of the new type, and [recurring documents](/en/recurring-documents#placeholders) replace `{month}`, `{year}` and `{period}` in it. Like everything else, the mail text is locked once the document is finalized.
 
 When a document has no own subject or text, the default of its document type is used, and without one a built-in text in the document language: a greeting with the contact's name, the number, for invoices the amount and the due date, and the name of your organization.
 
@@ -50,7 +50,7 @@ Kind regards
 ```
 :::
 
-`GET /api/documents/{id}/mail-preview` shows the rendered mail and Liquid errors with field and line (see [REST API](/en/api#previews)). Text documents are never mailed and have no mail text.
+`GET /api/documents/{id}/mail-preview` shows the rendered mail and Liquid errors with field and line (see [REST API](/en/api#previews)); `POST /api/documents/{id}/send` sends a finalized document, a Liquid error then answers `422` with field and line. Text documents are never mailed and have no mail text.
 
 ## Text documents
 

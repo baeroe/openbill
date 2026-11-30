@@ -48,3 +48,4 @@ openbill findet den wiederhergestellten `APP_KEY` im Daten-Volume, bestehende Si
 - `docker compose down -v` löscht beide Volumes. Ohne `-v` behält `down` sie.
 - Umzug auf einen neuen Server = Sichern auf dem alten plus Wiederherstellen auf dem neuen, mit derselben `.env`.
 - `app:prune-images` löscht Bilder endgültig – nach einer Sicherung ausführen.
+- Das Daten-Volume enthält auch die gesendeten E-Mails als `.eml` (`mails/<Jahr>/`, der Nachweis des [E-Mail-Logs](/de/email#nachweis)); die Datenbank enthält das Log selbst. Sichere beides zusammen.

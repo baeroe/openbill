@@ -58,6 +58,8 @@ class AppServiceProvider extends ServiceProvider
         // public texts: 60 a minute per address, a bucket of their own (an unnamed throttle:N,1 shares one counter with
         // every other unnamed throttle of the address, so /legal traffic would lock the same address out of login)
         RateLimiter::for('legal', fn (Request $request): Limit => Limit::perMinute(60)->by($request->ip()));
+        // test mails go out synchronously to the reply-to address: a few per minute and user are plenty
+        RateLimiter::for('test-mail', fn (Request $request): Limit => Limit::perMinute(5)->by('test-mail|'.($request->user()?->getAuthIdentifier() ?? $request->ip())));
         RateLimiter::for('mcp', fn (Request $request): Limit => self::perToken($request, (int) config('openbill.mcp.requests_per_minute')));
     }
 

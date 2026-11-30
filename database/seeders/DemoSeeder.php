@@ -46,7 +46,7 @@ class DemoSeeder extends Seeder
 {
     /** Business tables, emptied before seeding (users, sessions and the organization row stay). */
     private const TABLES = [
-        'document_events', 'document_files', 'document_snapshots', 'positions', 'position_groups', 'documents', 'recurring_documents',
+        'mails', 'document_events', 'document_files', 'document_snapshots', 'positions', 'position_groups', 'documents', 'recurring_documents',
         'contacts', 'customers', 'field_definitions', 'template_assets', 'templates', 'text_blocks',
         'tax_rates', 'units', 'number_sequences',
     ];

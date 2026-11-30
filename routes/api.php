@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\DocumentPdfController;
 use App\Http\Controllers\Api\DocumentXmlController;
 use App\Http\Controllers\Api\FieldOrderController;
 use App\Http\Controllers\Api\InvitationsController;
+use App\Http\Controllers\Api\MailEmlController;
 use App\Http\Controllers\Api\MailPreviewController;
 use App\Http\Controllers\Api\NumberPreviewController;
 use App\Http\Controllers\Api\OrganizationLogoController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Api\RenderSchemaController;
 use App\Http\Controllers\Api\RenderSourcesController;
 use App\Http\Controllers\Api\SignedDownloadController;
 use App\Http\Controllers\Api\TemplatePackageController;
+use App\Http\Controllers\Api\TestMailController;
 use App\Http\Controllers\Api\TextDocumentSlugsController;
 use App\Http\Controllers\Api\UploadController;
 use App\Http\Controllers\Api\UsersController;
@@ -32,6 +34,7 @@ Route::middleware(ApiMiddleware::READ)->group(function (): void {
     Route::get('/documents/{id}/pdf', DocumentPdfController::class)->name('api.documents.pdf');
     Route::get('/documents/{id}/xml', DocumentXmlController::class)->name('api.documents.xml');
     Route::get('/documents/{id}/mail-preview', MailPreviewController::class)->name('api.documents.mail-preview');
+    Route::get('/mails/{id}/eml', MailEmlController::class)->whereUlid('id')->name('api.mails.eml');
     Route::get('/text-documents/slugs', TextDocumentSlugsController::class)->name('api.text-documents.slugs');
     Route::get('/position-suggestions', PositionSuggestionsController::class)->name('api.position-suggestions');
     Route::get('/uploads/{name}', [UploadController::class, 'show'])
@@ -69,6 +72,8 @@ Route::middleware(ApiMiddleware::SESSION)->group(function (): void {
     Route::post('/tokens', [ApiTokensController::class, 'store'])->name('api.tokens.store');
     Route::delete('/tokens/{id}', [ApiTokensController::class, 'destroy'])->whereUlid('id')->name('api.tokens.destroy');
     // the own password (settings "Your account"): needs the current one, so it is throttled like the login
+    // synchronous: checks the mail server (not the worker), a named limiter of its own
+    Route::post('/organization/test-mail', TestMailController::class)->middleware('throttle:test-mail')->name('api.organization.test-mail');
     Route::put('/account/password', [AccountController::class, 'password'])->middleware('throttle:10,1')->name('api.account.password');
 });
 

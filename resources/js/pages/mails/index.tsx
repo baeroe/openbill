@@ -20,7 +20,7 @@ const MAIL_TONE: Record<MailStatus, Tone> = { queued: 'warn', sent: 'ok', failed
 const EMPTY: MailFilters = { status: null, kind: null, customer_id: null, q: null, date_from: null, date_to: null };
 
 /** Time · status · recipients/subject · document; on phones recipients/subject and status. */
-const GRID = 'grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[8.5rem_6.5rem_minmax(0,1fr)_9rem]';
+const GRID = 'grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[8.5rem_7.5rem_minmax(0,1fr)_12rem]';
 
 /** A date field's value for the URL: null when empty, undefined while a year is still being typed. */
 const completeDate = (value: string): string | null | undefined =>
@@ -73,8 +73,8 @@ export default function Mails({ filters, mail: openId, customers }: Props) {
             <PageHeader title={t('nav.mails')} description={t('mails.description')} />
 
             <div className="flex flex-wrap items-center gap-2">
-                <SearchInput className="max-w-[26rem] flex-[1_1_18rem]" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('mails.search')} aria-label={t('mails.search')} />
-                <SelectControl className="flex-[1_1_9rem] sm:flex-[0_1_11rem]" value={filters.status ?? ''} onChange={(e) => set({ status: (e.target.value || null) as MailStatus | null })} aria-label={t('mails.filter_status')}>
+                <SearchInput className="max-w-[26rem] flex-[1_1_12rem]" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('mails.search')} aria-label={t('mails.search')} />
+                <SelectControl className="flex-[1_1_9rem] sm:flex-[0_1_10rem]" value={filters.status ?? ''} onChange={(e) => set({ status: (e.target.value || null) as MailStatus | null })} aria-label={t('mails.filter_status')}>
                     <option value="">{t('documents.any_status')}</option>
                     {STATUSES.map((status) => (
                         <option key={status} value={status}>
@@ -82,7 +82,7 @@ export default function Mails({ filters, mail: openId, customers }: Props) {
                         </option>
                     ))}
                 </SelectControl>
-                <SelectControl className="flex-[1_1_9rem] sm:flex-[0_1_11rem]" value={filters.kind ?? ''} onChange={(e) => set({ kind: (e.target.value || null) as MailKind | null })} aria-label={t('mails.filter_kind')}>
+                <SelectControl className="flex-[1_1_9rem] sm:flex-[0_1_10rem]" value={filters.kind ?? ''} onChange={(e) => set({ kind: (e.target.value || null) as MailKind | null })} aria-label={t('mails.filter_kind')}>
                     <option value="">{t('mails.any_kind')}</option>
                     {KINDS.map((kind) => (
                         <option key={kind} value={kind}>

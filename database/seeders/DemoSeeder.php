@@ -5,10 +5,13 @@ namespace Database\Seeders;
 use App\Actions\GenerateRecurringDraft;
 use App\Actions\SyncBuiltInTemplates;
 use App\Contracts\DocumentArchiver;
+use App\Enums\ActorType;
 use App\Enums\DocumentStatus;
 use App\Enums\DocumentType;
 use App\Enums\FieldScope;
 use App\Enums\FieldType;
+use App\Enums\MailKind;
+use App\Enums\MailStatus;
 use App\Enums\RecurringTiming;
 use App\Enums\TaxationMode;
 use App\Enums\TaxTreatment;
@@ -21,6 +24,7 @@ use App\Models\FieldDefinition;
 use App\Models\NumberSequence;
 use App\Models\Organization;
 use App\Models\RecurringDocument;
+use App\Models\SentMail;
 use App\Models\TaxRate;
 use App\Models\Template;
 use App\Models\TextBlock;
@@ -28,6 +32,7 @@ use App\Models\Unit;
 use App\Support\Actor;
 use App\Support\DocumentInspector;
 use App\Support\GroupWriter;
+use App\Support\MailAttachments;
 use App\Support\SnapshotBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
@@ -325,7 +330,7 @@ class DemoSeeder extends Seeder
             'finalized_at' => $this->stamp(-24), 'created_at' => $this->stamp(-25), 'updated_at' => $this->stamp(-24),
         ], [['title' => null, 'positions' => [$this->position(['title' => 'Beratung Datenmodell', 'quantity' => '12', 'unit_price' => '110'])]]]);
 
-        $this->document([
+        $paid = $this->document([
             'type' => DocumentType::Invoice, 'status' => DocumentStatus::Paid, 'number' => "RE-{$year}-0041", 'date' => $this->day(-15),
             'customer' => $c['alpen'], 'service_date' => $this->day(-17), 'due_date' => $this->day(-1), 'intro' => $invoiceIntro, 'closing' => $payment,
             'template_id' => $templates['klar'], 'custom' => ['project_name' => 'Buchungsstrecke'], 'paid_at' => $this->stamp(-4),
@@ -337,6 +342,7 @@ class DemoSeeder extends Seeder
             ]],
             ['title' => 'Betrieb', 'positions' => [$this->position(['title' => 'Hosting', 'unit_id' => $this->units['month'], 'quantity' => '1', 'unit_price' => '49'])]],
         ]);
+        $this->failedMail($paid, $c['alpen']['contact']);
 
         $this->document([
             'type' => DocumentType::Confirmation, 'status' => DocumentStatus::Open, 'number' => "AB-{$year}-0001", 'date' => $this->day(-40),
@@ -383,6 +389,26 @@ class DemoSeeder extends Seeder
 
         $this->generateRecurring->handle(Actor::system(), $plan);
         $this->generateRecurring->handle(Actor::system(), $plan);
+    }
+
+    /**
+     * A mail of the invoice that failed three times (unreachable mail server): the mail log and the overview show it.
+     * Written directly, like a row the worker gave up on; nothing is sent.
+     */
+    private function failedMail(Document $invoice, Contact $contact): void
+    {
+        $at = $this->stamp(-1);
+        $error = 'Symfony\\Component\\Mailer\\Exception\\TransportException: Connection could not be established with host "mail.nordlicht.example:587"';
+        $mail = new SentMail;
+        $mail->forceFill([
+            'kind' => MailKind::Document, 'document_id' => $invoice->id, 'status' => MailStatus::Failed,
+            'from' => 'rechnung@nordlicht.example', 'from_name' => 'Studio Nordlicht', 'to' => [$contact->email], 'bcc' => [],
+            'reply_to' => 'hallo@nordlicht.example', 'subject' => "Rechnung {$invoice->number} von Studio Nordlicht",
+            'body' => "Hallo Max Huber,\n\nanbei unsere Rechnung {$invoice->number}.\n\nViele Grüße\nStudio Nordlicht",
+            'attachments' => MailAttachments::of($invoice->fresh() ?? $invoice),
+            'attempts' => array_map(fn (int $minutes): array => ['at' => $at->addMinutes($minutes)->toAtomString(), 'error' => $error], [0, 1, 6]),
+            'error' => $error, 'actor_type' => ActorType::System, 'created_at' => $at, 'updated_at' => $at->addMinutes(6),
+        ])->save();
     }
 
     /**

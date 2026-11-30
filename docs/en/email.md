@@ -16,6 +16,10 @@ In the app: **Send** in the editor of a finalized document and the card **Sendin
 
 ## Mail log
 
+![The mail log with a sent and a failed mail, the detail of the failed one open](/screenshots/en/mail-log.png)
+
+In the app the log is the page **Email log** in the navigation. It lists every mail, newest first, with time, status, recipients, subject and the document (a link into the editor); filter by status, kind (*Document* or *Test*), customer and period, and search for a recipient or subject. Clicking a mail opens its detail: sender, recipients, reply-to, blind copy, subject and text, the attachments with their SHA-256, Message-ID, the answer of the mail server and every failed attempt with its error. There you download the `.eml` and send a failed mail again. The card **Sending** in the editor and the overview link straight to the entry.
+
 Every mail is a row of the log, test mails too. A row is never changed or deleted: what was frozen when sending (sender, recipients, blind copy, reply-to, subject, text, attachments with their SHA-256, who sent it) stays as it is.
 
 | Status | Meaning |
@@ -26,7 +30,7 @@ Every mail is a row of the log, test mails too. A row is never changed or delete
 
 The worker tries three times, 1, 5 and 15 minutes apart. Each failed try is kept with its time and error (`attempts`); credentials never appear in it. **Send again** on a failed mail creates a new row with the same frozen content (`retry_of_id` points at the failed one) and queues it; the failed row stays.
 
-`GET /api/mails` lists the log (filters `status`, `kind`, `document_id`, `customer_id`, `date_from`, `date_to`, `q`), `GET /api/documents/{id}` shows `last_sent_at` and the mails of the document. The overview lists documents whose mail failed or has been queued for more than 15 minutes.
+`GET /api/mails` lists the log (filters `status`, `kind`, `document_id`, `customer_id`, `date_from`, `date_to`, `q`), `GET /api/documents/{id}` shows `last_sent_at` and the mails of the document. The overview lists documents whose mail failed or has been queued for more than 15 minutes; the row opens the entry in the log.
 
 ## Proof
 

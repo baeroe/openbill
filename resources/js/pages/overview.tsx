@@ -220,7 +220,8 @@ function FigureTile({ label, value, note, href, bad = false }: { label: string; 
 function AttentionRow({ document, today }: { document: OverviewDocument; today: string }) {
     const { icon: Icon, tone } = ATTENTION[document.reason ?? 'draft'];
     return (
-        <Link href={path(`/documents/${document.id}`)} className={cx(ROW, 'grid-cols-[2rem_minmax(0,1fr)_auto]')}>
+        // mail rows open their entry in the mail log
+        <Link href={document.mail_id ? path(`/mails?mail=${document.mail_id}`) : path(`/documents/${document.id}`)} className={cx(ROW, 'grid-cols-[2rem_minmax(0,1fr)_auto]')}>
             <span className={cx('grid size-8 place-items-center rounded-full [&_svg]:size-4', tone)}>
                 <Icon aria-hidden />
             </span>

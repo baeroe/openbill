@@ -33,6 +33,7 @@ Alle Versionen und ihre Änderungen: https://github.com/baeroe/openbill/releases
 - **Neue Variablen** `MAIL_MAILER` (Standard `log`, sendet nichts), `MAIL_HOST`, `MAIL_PORT`, `MAIL_SCHEME`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` in beiden Compose-Dateien und `.env.docker.example`. Übernimm sie in deine Compose-Datei, wenn du sie kopiert hast.
 - **Neue Token-Fähigkeit `documents:send`:** Bestehende Tokens können nicht senden; gib einem Agenten einen neuen Token damit.
 - **Senden in der App:** Der Editor eines Entwurfs hat den Abschnitt *E-Mail* (Betreff, Text, Textbausteine, gerendertes Ergebnis); abgeschlossene Dokumente haben **Senden** (Dialog mit Empfängern, Kopie an mich, Betreff, Text und Anhängen) und die Karte **Versand** mit jeder E-Mail, **Erneut senden** und der `.eml`. Einstellungen: Antwortadresse, Testmail und Mail-Status (Organisation), Mail-Vorgaben je Dokumenttyp, die Fähigkeit *Dokumente senden* für neue Tokens. https://openbill.dev/de/documents#dokument-editor
+- **E-Mail-Log:** Die neue Seite **E-Mail-Log** in der Navigation listet jede E-Mail mit Filtern und Detail (Anhänge mit SHA-256, Message-ID, Antwort des Servers, Versuche, `.eml`, **Erneut senden**); die Übersicht zeigt fehlgeschlagene und hängende E-Mails und verlinkt ihren Eintrag. Die Demo-Daten enthalten eine fehlgeschlagene E-Mail. https://openbill.dev/de/email#e-mail-log
 
 ### 0.6.0
 

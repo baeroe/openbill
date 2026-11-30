@@ -28,6 +28,15 @@ services:
       GOTENBERG_URL: http://gotenberg:3000
       # optional: addresses whose X-Forwarded-* headers are believed (comma-separated); default the private networks
       TRUSTED_PROXIES: "${TRUSTED_PROXIES:-}"
+      # optional: sending documents by email (docs/en/setup.md#email). log sends nothing; set MAIL_MAILER=smtp to send
+      MAIL_MAILER: "${MAIL_MAILER:-log}"
+      MAIL_HOST: "${MAIL_HOST:-}"
+      MAIL_PORT: "${MAIL_PORT:-587}"
+      MAIL_SCHEME: "${MAIL_SCHEME:-}"
+      MAIL_USERNAME: "${MAIL_USERNAME:-}"
+      MAIL_PASSWORD: "${MAIL_PASSWORD:-}"
+      MAIL_FROM_ADDRESS: "${MAIL_FROM_ADDRESS:-}"
+      MAIL_FROM_NAME: "${MAIL_FROM_NAME:-}"
     volumes:
       - openbill-data:/var/www/html/storage/app
     # Laravel answers (/up) with the host of APP_URL – the image's own check only pings nginx and PHP-FPM

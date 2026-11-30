@@ -11,6 +11,15 @@ x-openbill: &openbill-env
   DB_PASSWORD: &db-password change-me
   # proxy on another host? Only its X-Forwarded-* headers count then:
   # TRUSTED_PROXIES: 192.168.1.10
+  # sending documents by email: log sends nothing; for SMTP set smtp and the lines below
+  MAIL_MAILER: log
+  # MAIL_HOST: smtp.example.com
+  # MAIL_PORT: 587
+  # MAIL_SCHEME: smtps (only for implicit TLS on port 465)
+  # MAIL_USERNAME: openbill@example.com
+  # MAIL_PASSWORD: secret
+  # MAIL_FROM_ADDRESS: invoices@example.com
+  # MAIL_FROM_NAME: Studio Nordlicht
 # openbill refuses to start while a password is still change-me.
 
 # Data lives in the volumes openbill-data (PDFs/XMLs, templates, uploads, the

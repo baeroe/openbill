@@ -5,3 +5,12 @@ services:
   openbill:
     environment:
       APP_ENV: e2e
+      # mail goes to Mailpit; send.spec.ts checks what arrived over its API (port 8025)
+      MAIL_MAILER: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_FROM_ADDRESS: openbill@example.com
+  mailpit:
+    image: axllent/mailpit:v1.27.11@sha256:e22dce5b36f93c77082e204a3942fb6b283b7896e057458400a4c88344c3df68
+    ports:
+      - 127.0.0.1:8025:8025

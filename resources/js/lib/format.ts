@@ -21,6 +21,12 @@ export function formatDate(iso: string | null | undefined, locale?: string): str
     return new Intl.DateTimeFormat(intlLocale(locale), { day: '2-digit', month: '2-digit', year: 'numeric' }).format(atNoon(iso));
 }
 
+/** Point in time (ISO with time) as date and time of day, in the browser's time zone. */
+export function formatDateTime(iso: string | null | undefined, locale?: string): string {
+    if (!iso) return '';
+    return new Intl.DateTimeFormat(intlLocale(locale), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+}
+
 /** "2026-03" → "March 2026" / "März 2026". */
 export function formatMonth(key: string, locale?: string): string {
     return new Intl.DateTimeFormat(intlLocale(locale), { month: 'long', year: 'numeric' }).format(atNoon(`${key}-01`));

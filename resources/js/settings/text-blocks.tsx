@@ -140,7 +140,7 @@ function TextBlockDrawer({ initial, id, onClose }: { initial: TextBlockInput; id
                         </option>
                     ))}
                 </Select>
-                <Textarea label={t('settings.block_body')} rows={7} value={block.body} error={errors.body} onChange={(e) => setBlock({ ...block, body: e.target.value })} />
+                <Textarea label={t('settings.block_body')} rows={7} value={block.body} error={errors.body} hint={block.kind === 'mail' ? t('settings.block_mail_hint') : undefined} onChange={(e) => setBlock({ ...block, body: e.target.value })} />
                 <div className="grid gap-2">
                     <span className="text-xs text-muted">{t('settings.block_placeholders')}</span>
                     <div className="flex flex-wrap gap-1.5">

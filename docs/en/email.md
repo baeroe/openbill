@@ -12,7 +12,7 @@ Before the first mail:
 
 A mail carries the subject and text of the document (see [mail text](/en/documents#mail-text)), rendered as plain text; for one mail you can send another subject or text. The recipient defaults to the email of the document's contact, otherwise of the customer. Drafts, templates of recurring documents and text documents are never sent.
 
-Sending only queues the mail; a queue worker sends it a moment later (in the Docker image it runs by itself, see [Setup → Email](/en/setup#email)). Over the REST API: `POST /api/documents/{id}/send` (see [REST API → Email](/en/api#email)); over MCP: `send-document` (see [MCP](/en/mcp#email)).
+In the app: **Send** in the editor of a finalized document and the card **Sending** (see [Document editor](/en/documents#document-editor)). Sending only queues the mail; a queue worker sends it a moment later (in the Docker image it runs by itself, see [Setup → Email](/en/setup#email)). Over the REST API: `POST /api/documents/{id}/send` (see [REST API → Email](/en/api#email)); over MCP: `send-document` (see [MCP](/en/mcp#email)).
 
 ## Mail log
 

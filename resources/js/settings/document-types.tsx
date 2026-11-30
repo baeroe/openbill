@@ -39,6 +39,8 @@ const inputOf = (setting: DocumentTypeSetting): DocumentTypeInput => ({
     template_id: setting.template_id,
     default_intro_block_id: setting.default_intro_block_id,
     default_closing_block_id: setting.default_closing_block_id,
+    mail_subject: setting.mail_subject,
+    default_mail_block_id: setting.default_mail_block_id,
     payment_term_days: setting.payment_term_days,
     validity_days: setting.validity_days,
     attachments: setting.attachments ?? null,
@@ -166,6 +168,31 @@ function DocumentTypeForm({ saved }: { saved: DocumentTypeSetting }) {
                     )}
                 </div>
             </SettingsCard>
+
+            {!isText && (
+                <SettingsCard aria-labelledby="dt-mail">
+                    <CardHead titleId="dt-mail" title={t('settings.mail_defaults')} description={t('settings.mail_defaults_text')} />
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <TextInput
+                            label={t('settings.mail_subject')}
+                            value={form.mail_subject ?? ''}
+                            maxLength={255}
+                            placeholder={t('settings.mail_default_text')}
+                            error={errors.mail_subject}
+                            wrapClassName="sm:col-span-2"
+                            onChange={(e) => set({ mail_subject: e.target.value === '' ? null : e.target.value })}
+                        />
+                        <Select label={t('settings.mail_block')} value={form.default_mail_block_id ?? ''} error={errors.default_mail_block_id} onChange={(e) => set({ default_mail_block_id: e.target.value || null })}>
+                            <option value="">{t('settings.mail_default_text')}</option>
+                            {blockOptions(['mail']).map((block) => (
+                                <option key={block.id} value={block.id}>
+                                    {block.name}
+                                </option>
+                            ))}
+                        </Select>
+                    </div>
+                </SettingsCard>
+            )}
 
             {(type === 'offer' || type === 'confirmation') && (
                 <SettingsCard aria-labelledby="dt-attachments">

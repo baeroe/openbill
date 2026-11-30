@@ -12,7 +12,7 @@ Vor der ersten E-Mail:
 
 Eine E-Mail trägt Betreff und Text des Dokuments (siehe [Mailtext](/de/documents#mailtext)), als reiner Text gerendert; für eine E-Mail lässt sich ein anderer Betreff oder Text mitschicken. Empfänger ist ohne Angabe die E-Mail-Adresse des Ansprechpartners des Dokuments, sonst des Kunden. Entwürfe, Vorlagen wiederkehrender Dokumente und Textdokumente werden nie verschickt.
 
-Senden reiht die E-Mail nur ein; ein Queue-Worker verschickt sie einen Moment später (im Docker-Image läuft er von selbst, siehe [Einrichtung → E-Mail](/de/setup#e-mail)). Über die REST-API: `POST /api/documents/{id}/send` (siehe [REST-API → E-Mail](/de/api#e-mail)); über MCP: `send-document` (siehe [MCP](/de/mcp#e-mail)).
+In der App: **Senden** im Editor eines abgeschlossenen Dokuments und die Karte **Versand** (siehe [Dokument-Editor](/de/documents#dokument-editor)). Senden reiht die E-Mail nur ein; ein Queue-Worker verschickt sie einen Moment später (im Docker-Image läuft er von selbst, siehe [Einrichtung → E-Mail](/de/setup#e-mail)). Über die REST-API: `POST /api/documents/{id}/send` (siehe [REST-API → E-Mail](/de/api#e-mail)); über MCP: `send-document` (siehe [MCP](/de/mcp#e-mail)).
 
 ## E-Mail-Log
 

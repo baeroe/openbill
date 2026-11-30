@@ -86,6 +86,8 @@ export type DocumentTypeInput = {
     template_id: string | null;
     default_intro_block_id: string | null;
     default_closing_block_id: string | null;
+    mail_subject: string | null;
+    default_mail_block_id: string | null;
     payment_term_days: number | null;
     validity_days: number | null;
     attachments: string[] | null;

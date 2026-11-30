@@ -7,6 +7,9 @@ export type Draft = Pick<
 > & {
     /** Quotes and confirmations: short names of the text documents to attach. */
     attachments?: string[];
+    /** All types but text: subject and text of the mail ('' = the default of the document type). */
+    mail_subject?: string;
+    mail_body?: string;
 };
 
 /** Body of PATCH /api/documents/{id} and the "draft" of POST /api/render: every draft field, groups replace all groups. */

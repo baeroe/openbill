@@ -30,7 +30,7 @@ test('API & MCP: create a token, call the MCP server with it, revoke it', async 
     const list = await call('tools/list');
     expect(list.status()).toBe(200);
     const names = ((await list.json()).result.tools as { name: string }[]).map((tool) => tool.name);
-    expect(names).toHaveLength(29);
+    expect(names).toHaveLength(31);
     expect(names).toContain('list-documents');
     expect(names).toContain('generate-recurring-document');
 

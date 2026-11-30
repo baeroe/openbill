@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { Download, MailWarning, RotateCw, Send } from 'lucide-react';
+import { Download, MailWarning, RotateCw, ScrollText, Send } from 'lucide-react';
 import { useState } from 'react';
 import useSWR from 'swr';
 import { keys } from '@/api/keys';
@@ -100,6 +100,10 @@ export function MailsCard({ document }: { document: DocumentDetail }) {
                                     .eml
                                 </a>
                             )}
+                            <Link href={path(`/mails?mail=${mail.id}`)} className={buttonClass({ size: 'sm', variant: 'ghost' })}>
+                                <ScrollText aria-hidden />
+                                {t('editor.mail_log')}
+                            </Link>
                         </li>
                     ))}
                 </ul>

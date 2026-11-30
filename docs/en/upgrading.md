@@ -33,6 +33,7 @@ All versions and their changes: https://github.com/baeroe/openbill/releases
 - **New variables** `MAIL_MAILER` (default `log`, sends nothing), `MAIL_HOST`, `MAIL_PORT`, `MAIL_SCHEME`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` in both Compose files and `.env.docker.example`. Take them over into your Compose file if you copied it.
 - **New token ability `documents:send`:** existing tokens cannot send; give an agent a new token with it.
 - **Sending in the app:** the editor of a draft has the section *Email* (subject, text, text blocks, rendered result); finalized documents have **Send** (dialog with recipients, copy to me, subject, text and attachments) and the card **Sending** with every mail, **Send again** and the `.eml`. Settings: reply-to address, test mail and mail status (Organization), mail defaults per document type, the ability *Send documents* for new tokens. https://openbill.dev/en/documents#document-editor
+- **Email log:** the new page **Email log** in the navigation lists every mail with filters and a detail (attachments with SHA-256, Message-ID, server answer, attempts, `.eml`, **Send again**); the overview shows failed and stuck mails and links to their entry. The demo data contain a failed mail. https://openbill.dev/en/email#mail-log
 
 ### 0.6.0
 

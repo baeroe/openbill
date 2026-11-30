@@ -3,6 +3,7 @@
 use App\Actions\FinalizeDocument;
 use App\Enums\DocumentStatus;
 use App\Enums\DocumentType;
+use App\Enums\MailStatus;
 use App\Enums\RecurringTiming;
 use App\Models\Contact;
 use App\Models\Customer;
@@ -12,8 +13,10 @@ use App\Models\DocumentSnapshot;
 use App\Models\FieldDefinition;
 use App\Models\Organization;
 use App\Models\RecurringDocument;
+use App\Models\SentMail;
 use App\Models\Template;
 use App\Models\User;
+use App\Support\Overview;
 use Carbon\CarbonImmutable;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Support\Facades\Storage;
@@ -54,6 +57,20 @@ it('seeds a monthly plan "Monitoring" with two generated drafts', function () {
         ->and($generated->last()?->service_date?->toDateString())->toBe($lastMonth->toDateString())
         ->and($generated->last()?->load('groups.positions')->groups->first()?->positions->first()?->title)
         ->toBe('Monitoring '.$lastMonth->locale('de')->translatedFormat('F Y'));
+});
+
+it('seeds a failed mail of a paid invoice: the log and the overview show it', function () {
+    $this->seed(DemoSeeder::class);
+
+    $mail = SentMail::query()->sole();
+
+    expect($mail->status)->toBe(MailStatus::Failed)
+        ->and($mail->document?->number)->toEndWith('-0041')
+        ->and($mail->to)->toBe(['max@alpenglueck.example'])
+        ->and($mail->attempts)->toHaveCount(3)
+        ->and(array_column($mail->attachments, 'kind'))->toBe(['pdf', 'xml'])
+        ->and(array_column($mail->attachments, 'sha256'))->toBe(DocumentFile::query()->where('document_id', $mail->document_id)->orderBy('kind')->pluck('sha256')->all())
+        ->and(collect(Overview::build(CarbonImmutable::today())['attention'])->firstWhere('reason', 'mail_failed')['mail_id'] ?? null)->toBe($mail->id);
 });
 
 it('stores totals computed by the domain', function () {

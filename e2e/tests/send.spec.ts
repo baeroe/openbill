@@ -59,11 +59,50 @@ test('a text block of the kind Email is the default of invoices, a finalized inv
     await expect(page.getByTestId('last-sent')).toContainText(recipient);
 
     // it arrived with both attachments
+    let received = { MessageID: '' };
     await expect(async () => {
         const response = await page.request.get(`${mailpit(baseURL!)}/api/v1/search?query=${encodeURIComponent(`to:${recipient}`)}`);
-        const found = (await response.json()) as { messages: { Subject: string; Attachments: number; Snippet: string }[] };
+        const found = (await response.json()) as { messages: { MessageID: string; Subject: string; Attachments: number; Snippet: string }[] };
         expect(found.messages).toHaveLength(1);
         expect(found.messages[0].Attachments).toBe(2);
         expect(found.messages[0].Snippet).toContain(`Ref ${stamp}`);
+        received = found.messages[0];
     }).toPass({ timeout: 15_000 });
+
+    // the card links to the entry of the mail log: Message-ID and attachments as received, the .eml downloads
+    await card.getByRole('link', { name: 'In the log' }).first().click();
+    await expect(page).toHaveURL(/\/en\/mails\?mail=/);
+    const detail = page.getByRole('dialog');
+    await expect(detail.getByTestId('mail-detail')).toContainText(received.MessageID);
+    await expect(detail.getByText(`${number}.pdf`)).toBeVisible();
+    await expect(detail.getByText(`${number}.xml`)).toBeVisible();
+    await expect(detail.getByText(/^250 /)).toBeVisible();
+    const download = page.waitForEvent('download');
+    await detail.getByRole('link', { name: 'Download .eml' }).click();
+    const eml = await (await download).path();
+    const { readFileSync } = await import('node:fs');
+    const raw = readFileSync(eml, 'utf8');
+    expect(raw).toContain(`<${received.MessageID}>`);
+    expect(raw).toContain(`To: ${recipient}`);
+    await detail.getByRole('button', { name: 'Close' }).click();
+
+    // the log finds it by recipient
+    await page.getByRole('searchbox', { name: 'Search recipient or subject' }).fill(recipient);
+    await expect(page).toHaveURL(/q=kunde-/);
+    await expect(page.getByText('1 email', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: new RegExp(recipient) }).click();
+    await expect(page.getByRole('dialog').getByTestId('mail-detail')).toContainText(received.MessageID);
+});
+
+test('a failed mail shows on the overview and opens its entry in the mail log', async ({ page }) => {
+    // DemoSeeder: the mail of RE-…-0041 to Hotel Alpenglück failed three times
+    await page.goto('/en');
+    const row = page.getByRole('link', { name: /RE-\d{4}-0041 · Hotel Alpenglück.*Email failed/ });
+    await expect(row).toBeVisible();
+    await row.click();
+    await expect(page).toHaveURL(/\/en\/mails\?mail=/);
+    const detail = page.getByTestId('mail-detail');
+    await expect(detail.getByText('Failed', { exact: true })).toBeVisible();
+    await expect(detail.getByText(/Connection could not be established/)).toHaveCount(3);
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Send again' })).toBeVisible();
 });

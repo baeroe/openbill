@@ -16,6 +16,10 @@ In der App: **Senden** im Editor eines abgeschlossenen Dokuments und die Karte *
 
 ## E-Mail-Log
 
+![Das E-Mail-Log mit einer verschickten und einer fehlgeschlagenen E-Mail, das Detail der fehlgeschlagenen geöffnet](/screenshots/de/mail-log.png)
+
+In der App ist das Log die Seite **E-Mail-Log** in der Navigation. Sie listet jede E-Mail, die neueste zuerst, mit Zeit, Status, Empfängern, Betreff und Dokument (ein Link in den Editor); filtern lässt sich nach Status, Art (*Dokument* oder *Test*), Kunde und Zeitraum, suchen nach Empfänger oder Betreff. Ein Klick auf eine E-Mail öffnet ihr Detail: Absender, Empfänger, Antwortadresse, Blindkopie, Betreff und Text, die Anhänge mit SHA-256, Message-ID, die Antwort des Mailservers und jeden gescheiterten Versuch mit Fehler. Dort lädst du die `.eml` herunter und sendest eine fehlgeschlagene E-Mail erneut. Die Karte **Versand** im Editor und die Übersicht führen direkt zum Eintrag.
+
 Jede E-Mail ist eine Zeile im Log, auch Testmails. Eine Zeile wird nie geändert oder gelöscht: Was beim Senden eingefroren wurde (Absender, Empfänger, Blindkopie, Antwortadresse, Betreff, Text, Anhänge mit SHA-256, wer gesendet hat), bleibt, wie es ist.
 
 | Status | Bedeutung |
@@ -26,7 +30,7 @@ Jede E-Mail ist eine Zeile im Log, auch Testmails. Eine Zeile wird nie geändert
 
 Der Worker versucht es dreimal, im Abstand von 1, 5 und 15 Minuten. Jeder gescheiterte Versuch bleibt mit Zeit und Fehler erhalten (`attempts`); Zugangsdaten tauchen darin nie auf. **Erneut senden** legt bei einer fehlgeschlagenen E-Mail eine neue Zeile mit demselben eingefrorenen Inhalt an (`retry_of_id` zeigt auf die fehlgeschlagene) und reiht sie ein; die fehlgeschlagene bleibt.
 
-`GET /api/mails` listet das Log (Filter `status`, `kind`, `document_id`, `customer_id`, `date_from`, `date_to`, `q`), `GET /api/documents/{id}` zeigt `last_sent_at` und die E-Mails des Dokuments. Die Übersicht nennt Dokumente, deren E-Mail fehlgeschlagen ist oder seit mehr als 15 Minuten in der Warteschlange steht.
+`GET /api/mails` listet das Log (Filter `status`, `kind`, `document_id`, `customer_id`, `date_from`, `date_to`, `q`), `GET /api/documents/{id}` zeigt `last_sent_at` und die E-Mails des Dokuments. Die Übersicht nennt Dokumente, deren E-Mail fehlgeschlagen ist oder seit mehr als 15 Minuten in der Warteschlange steht; die Zeile öffnet den Eintrag im Log.
 
 ## Nachweis
 

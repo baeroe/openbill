@@ -147,6 +147,15 @@ const SHOTS: Shot[] = [
             await card.getByText(locale === 'de' ? 'Verschickt' : 'Sent', { exact: true }).first().waitFor({ timeout: 30_000 });
         },
     },
+    // after mails-card: the sent mail of RE-…-0040 and the failed one of RE-…-0041 (DemoSeeder), the failed one open
+    {
+        name: 'mail-log',
+        open: async (page, locale) => {
+            await go(page, locale, '/mails');
+            await page.getByRole('button', { name: /max@alpenglueck\.example/ }).click();
+            await page.getByTestId('mail-detail').waitFor();
+        },
+    },
 ];
 
 /** The finalized e-invoice RE-…-0040 of the demo data; returns its id. */

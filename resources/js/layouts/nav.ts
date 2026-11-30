@@ -1,4 +1,4 @@
-import { FileText, LayoutGrid, ListPlus, Repeat, Settings, SquareCode, Users, type LucideIcon } from 'lucide-react';
+import { FileText, LayoutGrid, ListPlus, Mail, Repeat, Settings, SquareCode, Users, type LucideIcon } from 'lucide-react';
 import { path, t } from '@/lib/i18n';
 
 export type NavItem = { href: string; label: string; icon: LucideIcon; exact?: boolean };
@@ -10,6 +10,7 @@ export function navItems(): NavItem[] {
         { href: path('/documents'), label: t('nav.documents'), icon: FileText },
         { href: path('/recurring'), label: t('nav.recurring'), icon: Repeat },
         { href: path('/customers'), label: t('nav.customers'), icon: Users },
+        { href: path('/mails'), label: t('nav.mails'), icon: Mail },
         { href: path('/templates'), label: t('nav.templates'), icon: SquareCode },
     ];
 }

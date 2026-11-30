@@ -22,10 +22,13 @@ use Illuminate\Validation\ValidationException;
  */
 final class DraftInput
 {
-    public const FIELDS = ['date', 'customer_id', 'contact_id', 'service_date', 'service_date_end', 'due_date', 'valid_until', 'intro', 'closing', 'template_id', 'locale', 'custom', 'title', 'body', 'slug', 'is_public', 'attachments'];
+    public const FIELDS = ['date', 'customer_id', 'contact_id', 'service_date', 'service_date_end', 'due_date', 'valid_until', 'intro', 'closing', 'template_id', 'locale', 'custom', 'title', 'body', 'slug', 'is_public', 'attachments', 'mail_subject', 'mail_body'];
 
     /** Fields that only text documents have. */
     private const TEXT_ONLY = ['title', 'body', 'slug', 'is_public'];
+
+    /** Fields text documents do not have (they are never mailed). */
+    private const NOT_TEXT = ['mail_subject', 'mail_body'];
 
     /**
      * @param  array<string, mixed>  $input
@@ -55,6 +58,9 @@ final class DraftInput
             'valid_until' => $date,
             'intro' => ['sometimes', 'nullable', 'string', 'max:20000'],
             'closing' => ['sometimes', 'nullable', 'string', 'max:20000'],
+            // Liquid, rendered as plain text when mailing; errors show in GET /api/documents/{id}/mail-preview
+            'mail_subject' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'mail_body' => ['sometimes', 'nullable', 'string', 'max:20000'],
             'template_id' => ['sometimes', 'nullable', 'string', Rule::exists('templates', 'id')],
             'locale' => ['sometimes', 'required', Rule::in(['en', 'de'])],
             'custom' => ['sometimes', 'array'],
@@ -145,6 +151,12 @@ final class DraftInput
             $public = array_key_exists('is_public', $data) ? $data['is_public'] : $document->is_public;
             if ($public && ($slug === null || $slug === '')) {
                 $messages['is_public'][] = Text::t('errors.public_needs_slug');
+            }
+            foreach (self::NOT_TEXT as $field) {
+                if (($data[$field] ?? null) !== null && $data[$field] !== '') {
+                    $messages[$field][] = Text::t('errors.mail_not_text');
+                }
+                unset($data[$field]);
             }
         } else {
             foreach (self::TEXT_ONLY as $field) {

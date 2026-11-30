@@ -43,6 +43,7 @@ const MATRIX_ROUTES = [
     'delete draft' => ['DELETE', '/api/documents/{draft}', ['api:write']],
     'pdf' => ['GET', '/api/documents/{draft}/pdf', MATRIX_READ],
     'xml' => ['GET', '/api/documents/{draft}/xml', MATRIX_READ],
+    'mail preview' => ['GET', '/api/documents/{draft}/mail-preview', MATRIX_READ],
     'list recurring documents' => ['GET', '/api/recurring-documents', MATRIX_READ],
     'create recurring document' => ['POST', '/api/recurring-documents', ['api:write']],
     'show recurring document' => ['GET', '/api/recurring-documents/{plan}', MATRIX_READ],

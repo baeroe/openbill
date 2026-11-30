@@ -24,6 +24,11 @@ Alle Versionen und ihre Änderungen: https://github.com/baeroe/openbill/releases
 
 <!-- nur absolute Links: jeder Abschnitt wird zu den Notizen des GitHub-Release (scripts/release-notes.sh) -->
 
+### 0.7.0
+
+- **Mailtext:** Angebote, Auftragsbestätigungen, Rechnungen und Stornos haben einen Mail-Betreff und -Text (Liquid, reiner Text), mit Vorgaben je Dokumenttyp (Betreff und ein Textbaustein der neuen Art *E-Mail*) und mitgelieferten Texten auf Deutsch und Englisch. Wiederkehrende Vorlagen ersetzen darin ihre Platzhalter. `GET /api/documents/{id}/mail-preview` rendert ihn. Die Organisation hat eine Antwortadresse. Eine Migration legt die Spalten an; der Versand folgt in einem späteren Schritt. https://openbill.dev/de/documents#mailtext
+- **`MAIL_FROM_ADDRESS`** hat keinen erfundenen Standardwert mehr: Ohne die Variable meldet openbill Mail als nicht eingerichtet.
+
 ### 0.6.0
 
 - **Wiederkehrende Dokumente:** Eine Vorlage erzeugt dieselbe Rechnung, dasselbe Angebot, dieselbe Auftragsbestätigung oder dasselbe Textdokument zu festen Terminen als normalen Entwurf (Intervall in Monaten, vorschüssig oder nachträglich, Start, optionales Ende, Pausieren). Der Entwurf bekommt das heutige Datum und den Leistungszeitraum, die Platzhalter `{month}`, `{year}` und `{period}` werden ersetzt; du prüfst und schließt ihn von Hand ab. Neue Seite **Wiederkehrend**, die Karte **Wiederholung** im Editor einer Vorlage, **Als wiederkehrende Vorlage** im Menü eines Dokuments; REST-API `/api/recurring-documents` und vier MCP-Tools. Die Übersicht zeigt erzeugte Entwürfe als *Aus Vorlage erzeugt*. https://openbill.dev/de/recurring-documents

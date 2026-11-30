@@ -35,7 +35,7 @@ export function OrganizationSettings() {
     return <OrganizationForm key={organization.data.updated_at ?? 'org'} saved={organization.data} />;
 }
 
-const inputOf = ({ id: _id, has_logo: _logo, updated_at: _updated, ...input }: Organization): OrganizationInput => input;
+const inputOf = ({ id: _id, has_logo: _logo, updated_at: _updated, mail_configured: _configured, mail_from: _from, ...input }: Organization): OrganizationInput => input;
 
 function OrganizationForm({ saved }: { saved: Organization }) {
     const [org, setOrg] = useState<OrganizationInput>(() => inputOf(saved));

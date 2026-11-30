@@ -39,6 +39,8 @@ final class DocumentTypeProvider implements ProviderInterface
             template_id: $setting->template_id,
             default_intro_block_id: $setting->default_intro_block_id,
             default_closing_block_id: $setting->default_closing_block_id,
+            mail_subject: $setting->mail_subject,
+            default_mail_block_id: $setting->default_mail_block_id,
             payment_term_days: $setting->payment_term_days,
             validity_days: $setting->validity_days,
             attachments: $setting->attachments,

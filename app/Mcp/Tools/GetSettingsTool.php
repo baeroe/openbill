@@ -19,7 +19,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('get-settings')]
 #[Title('Settings')]
-#[Description('The organization (the sender: address, VAT ID, register number, bank, taxation mode, custom fields) and the document types (compliance profile basic or en16931, default template and texts, payment term, validity, numbering with the next number) and the customer numbering (pattern and next number of new customers created without a number).')]
+#[Description('The organization (the sender: address, VAT ID, register number, bank, taxation mode, custom fields, reply-to address of mails, whether mail is configured) and the document types (compliance profile basic or en16931, default template and texts, default mail subject and text block, payment term, validity, numbering with the next number) and the customer numbering (pattern and next number of new customers created without a number).')]
 #[IsReadOnly]
 #[IsOpenWorld(false)]
 final class GetSettingsTool extends OpenbillTool

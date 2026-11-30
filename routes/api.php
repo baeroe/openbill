@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\DocumentPdfController;
 use App\Http\Controllers\Api\DocumentXmlController;
 use App\Http\Controllers\Api\FieldOrderController;
 use App\Http\Controllers\Api\InvitationsController;
+use App\Http\Controllers\Api\MailPreviewController;
 use App\Http\Controllers\Api\NumberPreviewController;
 use App\Http\Controllers\Api\OrganizationLogoController;
 use App\Http\Controllers\Api\PositionSuggestionsController;
@@ -30,6 +31,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(ApiMiddleware::READ)->group(function (): void {
     Route::get('/documents/{id}/pdf', DocumentPdfController::class)->name('api.documents.pdf');
     Route::get('/documents/{id}/xml', DocumentXmlController::class)->name('api.documents.xml');
+    Route::get('/documents/{id}/mail-preview', MailPreviewController::class)->name('api.documents.mail-preview');
     Route::get('/text-documents/slugs', TextDocumentSlugsController::class)->name('api.text-documents.slugs');
     Route::get('/position-suggestions', PositionSuggestionsController::class)->name('api.position-suggestions');
     Route::get('/uploads/{name}', [UploadController::class, 'show'])

@@ -87,6 +87,7 @@ Pfade gibt es in zwei Formen. Die **Validierung** nutzt die Stelle in der Anfrag
 | Dokumente | `GET/POST /api/documents` (`?type= &status= &customer_id= &q= &date_from= &date_to= &sort=`), `GET/PATCH/DELETE /api/documents/{id}` |
 | Dokument-Aktionen | `POST /api/documents/{id}/finalize`, `…/status` (`{"status": "accepted"}`), `…/convert` (`{"type": "invoice"}`), `…/cancel`, `…/duplicate` |
 | Downloads | `GET /api/documents/{id}/pdf` (`?inline=1`), `GET /api/documents/{id}/xml` |
+| Mail-Vorschau | `GET /api/documents/{id}/mail-preview` (siehe [Vorschau](#vorschau)) |
 | Wiederkehrende Dokumente | `GET/POST /api/recurring-documents` (`?customer_id= &type=`), `GET/PATCH/DELETE /api/recurring-documents/{id}`, `POST …/{id}/pause`, `…/resume`, `…/generate` (siehe [unten](#wiederkehrende-dokumente)) |
 | Positionsvorschläge | `GET /api/position-suggestions` (`?q= &limit=`) |
 | Eigene Felder | `GET/POST /api/field-definitions` (`?scope= &doc_type=`), `GET/PATCH/DELETE /api/field-definitions/{id}` |
@@ -204,6 +205,8 @@ Die Vorlage ist ein ausgeblendetes Dokument: Sie erscheint nie in `GET /api/docu
 ```bash
 curl -s "${H[@]}" -X POST "$OPENBILL_URL/api/render" -d '{"scenario": "long_invoice", "locale": "de"}' | jq .errors
 ```
+
+`GET /api/documents/{id}/mail-preview` rendert den [Mailtext](/de/documents#mailtext) eines Dokuments so, wie er gespeichert ist (nichts wird gespeichert oder verschickt; Leserechte reichen). Die Antwort: `subject` und `body` als reiner Text, `errors` (`[{path, line, message}]`, Pfad `mail_subject` oder `mail_body`; der fehlerhafte Teil ist leer), `to` (vorgeschlagene Empfänger: die aktuelle E-Mail des Ansprechpartners des Dokuments, sonst des Kunden, sonst die aus dem Snapshot), `reply_to`, `attachments` (`[{filename, kind}]`, `kind` `pdf`, `xml` oder `attachment`), `can_send` und `reason`. Entwürfe bekommen nur Betreff und Text (`reason` `document_not_finalized`); bei abgeschlossenen Dokumenten ist `reason` `mail_not_configured`, `mail_reply_to_missing`, `mail_render_failed` oder, bis der Versand verfügbar ist, `sending_not_available`. Textdokumente antworten mit `409` `document_type_not_sendable`. Dokumente nehmen `mail_subject` (höchstens 255 Zeichen) und `mail_body` (höchstens 20.000) wie die anderen Entwurfsfelder (`422` bei Textdokumenten), Dokumenttypen `mail_subject` und `default_mail_block_id` (ein Textbaustein mit `kind` `mail`), die Organisation `mail_reply_to`.
 
 `GET /api/render/sources` listet die Beispielszenarien und die letzten Dokumente, `GET /api/render/schema` die Felder, die ein Template je Ebene nutzen kann (`?document_type=invoice` filtert die eigenen Felder).
 

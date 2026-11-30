@@ -51,7 +51,7 @@ final class ConvertDocument
             }
 
             $source->loadMissing('groups.positions');
-            $setting = DocumentTypeSetting::query()->findOrFail($target->value);
+            $setting = DocumentTypeSetting::query()->with('mailBlock')->findOrFail($target->value);
             $today = now()->toDateString();
             $plan = DocumentConverter::convert(
                 DomainMapper::conversionSource($source),
@@ -74,6 +74,8 @@ final class ConvertDocument
                 'valid_until' => null,
                 'intro' => $source->intro,
                 'closing' => $source->closing,
+                // the mail text belongs to the type ("your invoice …"): the defaults of the target, not the source's
+                ...$setting->mailDefaults($target),
                 'template_id' => $setting->template_id ?? $source->template_id,
                 'locale' => $source->locale,
                 'custom' => $plan->custom,

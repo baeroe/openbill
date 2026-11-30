@@ -52,7 +52,7 @@ final class CreateDocument
         }
 
         return DB::transaction(function () use ($actor, $input, $data, $type): Document {
-            $setting = DocumentTypeSetting::query()->with(['introBlock', 'closingBlock'])->findOrFail($type->value);
+            $setting = DocumentTypeSetting::query()->with(['introBlock', 'closingBlock', 'mailBlock'])->findOrFail($type->value);
             $customer = isset($data['customer_id']) ? Customer::query()->findOrFail($data['customer_id']) : null;
             $date = CarbonImmutable::parse($data['date'] ?? now()->toDateString());
             $fields = FieldRegistry::forScope(DomainMapper::currentFieldDefinitions(), FieldScope::Document, $type);
@@ -68,6 +68,7 @@ final class CreateDocument
                 ...DocumentDeadlines::for($setting, $type, $date),
                 'intro' => $setting->introBlock->body ?? '',
                 'closing' => $setting->closingBlock->body ?? '',
+                ...$setting->mailDefaults($type),
                 'template_id' => $setting->template_id,
                 // quotes and confirmations start with the attachments of their document type (like the template)
                 'attachments' => in_array($type, [DocumentType::Offer, DocumentType::Confirmation], true) ? $setting->attachments : null,

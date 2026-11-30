@@ -26,6 +26,32 @@ Leistungen und optionale Leistungen können einen **Rabatt** haben: einen Prozen
 
 Beträge und Mengen sind exakte Dezimalzahlen. Über die API werden sie als Text mit Punkt geschickt (`"12.50"`); Zahlen wie `12.5` oder `"12,5"` werden mit einer Meldung zum Feld abgelehnt. Mengen und Einzelpreise haben höchstens 11 Stellen vor dem Punkt (und 4 danach); Zeilen-, Gruppen- und Dokumentsummen dürfen höchstens 9.999.999.999.999,99 betragen. Größere Werte werden mit einer Meldung an der Position (bzw. den Positionen) abgelehnt statt gespeichert.
 
+## Mailtext
+
+Angebote, Auftragsbestätigungen, Rechnungen und Stornos tragen **Betreff** und **Text** der E-Mail, mit der sie verschickt werden (den Versand selbst bringt eine spätere Version; der Text lässt sich schon vorbereiten und prüfen). Ein neuer Entwurf übernimmt die Vorgaben seines Dokumenttyps: das Betreff-Feld und den Textbaustein der Art *E-Mail* (siehe [Einstellungen](/de/settings#dokumenttypen)). Duplizieren kopiert den Mailtext, Umwandeln (z. B. Angebot → Auftragsbestätigung) startet mit den Vorgaben des neuen Typs, und [wiederkehrende Dokumente](/de/recurring-documents#platzhalter) ersetzen darin `{month}`, `{year}` und `{period}`. Wie alles andere ist der Mailtext nach dem Abschließen gesperrt.
+
+Hat ein Dokument keinen eigenen Betreff oder Text, gilt die Vorgabe seines Dokumenttyps, ohne sie ein mitgelieferter Text in der Dokumentsprache: Anrede mit dem Namen des Ansprechpartners, Nummer, bei Rechnungen Betrag und Fälligkeit, Gruß mit dem Namen deiner Organisation.
+
+Betreff und Text sind reiner Text mit denselben Liquid-Platzhaltern wie Templates und Textbausteine. Sie werden beim Rendern der Mail aus den Daten des Dokuments gefüllt (abgeschlossen: aus seinem Snapshot). Nichts wird für HTML escaped: `Müller & Söhne` bleibt `Müller & Söhne`. Der Betreff wird zu einer Zeile mit höchstens 255 Zeichen.
+
+::: v-pre
+```liquid
+Rechnung {{ document.number }} von {{ org.name }}
+```
+
+```liquid
+{% if contact.full_name != blank %}Guten Tag {{ contact.full_name }},{% else %}Guten Tag,{% endif %}
+
+anbei erhalten Sie unsere Rechnung {{ document.number }} über {{ document.gross_total | money }}.
+Bitte zahlen Sie bis zum {{ document.due_date | date }}.
+
+Viele Grüße
+{{ org.name }}
+```
+:::
+
+`GET /api/documents/{id}/mail-preview` zeigt die gerenderte Mail und Liquid-Fehler mit Feld und Zeile (siehe [REST-API](/de/api#vorschau)). Textdokumente werden nie verschickt und haben keinen Mailtext.
+
 ## Textdokumente
 
 Ein **Textdokument** (Typ `text`) ist für AGB, Leistungsbeschreibungen und kleine Verträge: ein Titel und ein Text in Markdown (höchstens 100.000 Zeichen), das übliche Datum und die eigenen Felder der Dokumentebene, optional ein Kunde. Es hat keine Positionen, keine Steuer und keine Summen und zählt deshalb nie in der Übersicht, den Summen der Dokumentliste, „offen“ oder „überfällig“; umwandeln oder stornieren lässt es sich nicht.

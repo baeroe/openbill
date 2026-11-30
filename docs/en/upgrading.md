@@ -24,6 +24,11 @@ All versions and their changes: https://github.com/baeroe/openbill/releases
 
 <!-- absolute links only: each section becomes the notes of the GitHub release (scripts/release-notes.sh) -->
 
+### 0.7.0
+
+- **Mail text:** quotes, order confirmations, invoices and cancellations have a mail subject and text (Liquid, plain text), with defaults per document type (subject and a text block of the new kind *Email*) and built-in texts in English and German. Recurring templates replace their placeholders in it. `GET /api/documents/{id}/mail-preview` renders it. The organization has a reply-to address. A migration adds the columns; sending follows in a later step. https://openbill.dev/en/documents#mail-text
+- **`MAIL_FROM_ADDRESS`** has no made-up default anymore: without it openbill reports mail as not configured.
+
 ### 0.6.0
 
 - **Recurring documents:** a template creates the same invoice, quote, order confirmation or text document on fixed dates as a normal draft (interval in months, in advance or in arrears, start, optional end, pause). The draft gets today's date and the service period; placeholders `{month}`, `{year}` and `{period}` are replaced; you check and finalize it by hand. New page **Recurring**, the card **Recurrence** in the editor of a template, **As recurring template** in the menu of a document; REST API `/api/recurring-documents` and four MCP tools. The overview shows generated drafts as *Generated from a template*. https://openbill.dev/en/recurring-documents

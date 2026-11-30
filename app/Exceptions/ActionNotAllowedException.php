@@ -24,6 +24,12 @@ final class ActionNotAllowedException extends DomainActionException
         return new self('conversion', Text::t('errors.conversion', ['from' => $from->value, 'to' => $to->value]));
     }
 
+    /** Only quotes, confirmations, invoices and cancellations are mailed, never text documents. */
+    public static function documentTypeNotSendable(): self
+    {
+        return new self('document_type_not_sendable', Text::t('errors.document_type_not_sendable'));
+    }
+
     /** At least one active owner must stay (role change or disabling). */
     public static function lastOwner(): self
     {

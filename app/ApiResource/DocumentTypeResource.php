@@ -24,7 +24,7 @@ use App\State\Provider\DocumentTypeProvider;
             read: false,
             deserialize: false,
             processor: DocumentTypeProcessor::class,
-            description: 'profile (en16931 only for invoice/cancellation), template_id, default_intro_block_id, default_closing_block_id, payment_term_days, validity_days, attachments (short names, quotes and confirmations only, at most 10), numbering{pattern, reset_yearly, next_value}.',
+            description: 'profile (en16931 only for invoice/cancellation), template_id, default_intro_block_id, default_closing_block_id, mail_subject and default_mail_block_id (a text block of kind mail; not for text), payment_term_days, validity_days, attachments (short names, quotes and confirmations only, at most 10), numbering{pattern, reset_yearly, next_value}.',
         ),
     ],
 )]
@@ -41,6 +41,8 @@ final class DocumentTypeResource
         public ?string $template_id,
         public ?string $default_intro_block_id,
         public ?string $default_closing_block_id,
+        public ?string $mail_subject,
+        public ?string $default_mail_block_id,
         public ?int $payment_term_days,
         public ?int $validity_days,
         public ?array $attachments,

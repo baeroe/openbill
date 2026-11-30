@@ -26,6 +26,32 @@ Items and optional items can have a **discount**: a percentage of the line amoun
 
 Amounts and quantities are exact decimals. Through the API they are sent as strings with a dot (`"12.50"`); numbers like `12.5` or `"12,5"` are rejected with a message for that field. Quantities and unit prices have at most 11 digits before the dot (and 4 after it); line, group and document totals may be at most 9,999,999,999,999.99. Larger values are rejected with a message at the position (or the positions) instead of being saved.
 
+## Mail text
+
+Quotes, order confirmations, invoices and cancellations carry the **subject** and **text** of the mail that sends them (sending itself follows in a later version; the text can already be prepared and checked). A new draft starts with the defaults of its document type: the subject field and the text block of the kind *Email* (see [Settings](/en/settings#document-types)). Duplicating copies the mail text, converting (e.g. quote → order confirmation) starts with the defaults of the new type, and [recurring documents](/en/recurring-documents#placeholders) replace `{month}`, `{year}` and `{period}` in it. Like everything else, the mail text is locked once the document is finalized.
+
+When a document has no own subject or text, the default of its document type is used, and without one a built-in text in the document language: a greeting with the contact's name, the number, for invoices the amount and the due date, and the name of your organization.
+
+Subject and text are plain text with the same Liquid placeholders as templates and text blocks. They are filled in when the mail is rendered, from the data of the document (finalized: from its snapshot). Nothing is escaped for HTML: `Müller & Söhne` stays `Müller & Söhne`. The subject becomes one line of at most 255 characters.
+
+::: v-pre
+```liquid
+Invoice {{ document.number }} from {{ org.name }}
+```
+
+```liquid
+{% if contact.full_name != blank %}Hello {{ contact.full_name }},{% else %}Hello,{% endif %}
+
+please find attached our invoice {{ document.number }} for {{ document.gross_total | money }}.
+Please pay by {{ document.due_date | date }}.
+
+Kind regards
+{{ org.name }}
+```
+:::
+
+`GET /api/documents/{id}/mail-preview` shows the rendered mail and Liquid errors with field and line (see [REST API](/en/api#previews)). Text documents are never mailed and have no mail text.
+
 ## Text documents
 
 A **text document** (type `text`) is for terms and conditions, service descriptions and small contracts: a title and a text in Markdown (at most 100,000 characters), the usual date and custom fields of the document level, and optionally a customer. It has no positions, no taxes and no totals, so it never counts in the overview, the sums of the document list, "open" or "overdue", and it cannot be converted or cancelled.

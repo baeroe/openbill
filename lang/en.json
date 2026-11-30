@@ -475,6 +475,8 @@
     "errors.template_in_use": "Documents use this template, so it cannot be deleted.",
     "errors.text_no_positions": "Text documents have no groups or positions.",
     "errors.text_only": "Only text documents have this field.",
+    "errors.mail_not_text": "Text documents are not mailed and have no mail text.",
+    "errors.document_type_not_sendable": "Only quotes, order confirmations, invoices and cancellations can be mailed.",
     "errors.title": "That did not work",
     "errors.toolkit_unavailable": "The template toolkit is missing in this installation. Run `pnpm build`, or use the official Docker image.",
     "errors.unknown": "Unknown error.",
@@ -1059,6 +1061,7 @@
     "templates.view": "View",
     "templates.view_named": "View :name",
     "text_block.kind.clause": "Clause",
+    "text_block.kind.mail": "Email",
     "text_block.kind.closing": "Closing text",
     "text_block.kind.intro": "Intro",
     "text_block.kind.note": "Note",
@@ -1247,5 +1250,14 @@
     "recurring.timing_advance_hint": "Run on 1 Nov → period 1–30 Nov.",
     "recurring.timing_arrears": "In arrears",
     "recurring.timing_arrears_hint": "Run on 1 Dec → period 1–30 Nov.",
-    "recurring.type": "Document type"
+    "recurring.type": "Document type",
+    "mail.default.offer.subject": "Quote {{ document.number }} from {{ org.name }}",
+    "mail.default.offer.body": "{% if contact.full_name != blank %}Hello {{ contact.full_name }},{% else %}Hello,{% endif %}\n\nplease find attached our quote {{ document.number }}{% if document.valid_until != blank %}, valid until {{ document.valid_until | date }}{% endif %}. If you have any questions, just reply to this email.\n\nKind regards\n{{ org.name }}",
+    "mail.default.confirmation.subject": "Order confirmation {{ document.number }} from {{ org.name }}",
+    "mail.default.confirmation.body": "{% if contact.full_name != blank %}Hello {{ contact.full_name }},{% else %}Hello,{% endif %}\n\nthank you for your order. Please find attached our order confirmation {{ document.number }}.\n\nKind regards\n{{ org.name }}",
+    "mail.default.invoice.subject": "Invoice {{ document.number }} from {{ org.name }}",
+    "mail.default.invoice.body": "{% if contact.full_name != blank %}Hello {{ contact.full_name }},{% else %}Hello,{% endif %}\n\nplease find attached our invoice {{ document.number }} for {{ document.gross_total | money }}.{% if document.due_date != blank %} Please pay by {{ document.due_date | date }}.{% endif %}\n\nKind regards\n{{ org.name }}",
+    "mail.default.cancellation.subject": "Cancellation {{ document.number }} from {{ org.name }}",
+    "mail.default.cancellation.body": "{% if contact.full_name != blank %}Hello {{ contact.full_name }},{% else %}Hello,{% endif %}\n\nplease find attached the cancellation {{ document.number }}{% if document.source_number != blank %} of invoice {{ document.source_number }}{% endif %}.\n\nKind regards\n{{ org.name }}",
+    "mail.render_failed": "The mail subject or text has an error."
 }

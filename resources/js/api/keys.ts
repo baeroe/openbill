@@ -1,4 +1,5 @@
 import { apiUrl } from '@/lib/api';
+import type { MailFilters } from './mails';
 import type { DocumentFilters, DocumentType, FieldScope } from './types';
 
 /** Rows per page of the paginated lists (the API allows up to 100). */
@@ -40,6 +41,20 @@ export const keys = {
     recurringDocuments: (customerId: string | null, page: number) => apiUrl('/api/recurring-documents', { customer_id: customerId, page, itemsPerPage: PAGE_SIZE }),
     recurringDocument: (id: string) => `/api/recurring-documents/${id}`,
     documentXml: (id: string) => `/api/documents/${id}/xml`,
+    mailPreview: (id: string) => `/api/documents/${id}/mail-preview`,
+    mailEml: (id: string) => `/api/mails/${id}/eml`,
+    mails: (filters: MailFilters, page: number) =>
+        apiUrl('/api/mails', {
+            status: filters.status,
+            kind: filters.kind,
+            customer_id: filters.customer_id,
+            q: filters.q?.trim(),
+            date_from: filters.date_from,
+            date_to: filters.date_to,
+            page,
+            itemsPerPage: PAGE_SIZE,
+        }),
+    mail: (id: string) => `/api/mails/${id}`,
     documentPdf: (id: string) => `/api/documents/${id}/pdf?inline=1`,
     templates: () => '/api/templates',
     template: (id: string) => `/api/templates/${id}`,

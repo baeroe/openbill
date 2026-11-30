@@ -29,6 +29,7 @@ php artisan app:create-token admin@example.com --name=agent --ability=api:read -
 | `templates:render` | Vorschau: `POST /api/render`, `GET /api/render/sources`, `GET /api/render/schema`. **Das ist lesender Zugriff auf alle Dokumente:** Der Token kann jedes Dokument gerendert sehen (Kunde, Adresse, Positionen, Beträge), und `render/sources` listet die letzten Dokumente mit Nummer und Kundenname. Das Toolkit braucht das, um Templates mit echten Dokumenten anzusehen. |
 | `templates:write` | **ein** Template lesen und schreiben (`--template=<id>`): `GET /api/templates/{id}`, `GET /api/templates/{id}/package`, `PUT /api/templates/{id}/files`. Der Download des [Template-Toolkits](/de/template-toolkit) legt so einen Token zusammen mit `templates:render` an; so ein gebundener Token rendert (`POST /api/render`) nur mit seinem eigenen Template, das er als `template_id` nennt (fehlend oder fremd → 403). |
 | `mcp` | nur der [MCP-Server](/de/mcp) (kein REST-Endpunkt) |
+| `documents:send` | Dokumente per E-Mail versenden, zusammen mit `api:write` (REST) oder `mcp` (MCP), und nur an Adressen aus den Stammdaten des Kunden (siehe [E-Mail](#e-mail)); keine andere Fähigkeit schließt sie ein |
 
 Ohne gültigen Token antwortet die API mit `401`, mit einem Token ohne passende Fähigkeit mit `403`. Ein widerrufener oder abgelaufener Token bekommt `401`.
 
@@ -87,6 +88,8 @@ Pfade gibt es in zwei Formen. Die **Validierung** nutzt die Stelle in der Anfrag
 | Dokumente | `GET/POST /api/documents` (`?type= &status= &customer_id= &q= &date_from= &date_to= &sort=`), `GET/PATCH/DELETE /api/documents/{id}` |
 | Dokument-Aktionen | `POST /api/documents/{id}/finalize`, `…/status` (`{"status": "accepted"}`), `…/convert` (`{"type": "invoice"}`), `…/cancel`, `…/duplicate` |
 | Downloads | `GET /api/documents/{id}/pdf` (`?inline=1`), `GET /api/documents/{id}/xml` |
+| Mail-Vorschau | `GET /api/documents/{id}/mail-preview` (siehe [Vorschau](#vorschau)) |
+| E-Mail | `POST /api/documents/{id}/send`, `GET /api/mails` (`?status= &kind= &document_id= &customer_id= &date_from= &date_to= &q=`), `GET /api/mails/{id}`, `GET /api/mails/{id}/eml`, `POST /api/mails/{id}/retry` (siehe [unten](#e-mail)) |
 | Wiederkehrende Dokumente | `GET/POST /api/recurring-documents` (`?customer_id= &type=`), `GET/PATCH/DELETE /api/recurring-documents/{id}`, `POST …/{id}/pause`, `…/resume`, `…/generate` (siehe [unten](#wiederkehrende-dokumente)) |
 | Positionsvorschläge | `GET /api/position-suggestions` (`?q= &limit=`) |
 | Eigene Felder | `GET/POST /api/field-definitions` (`?scope= &doc_type=`), `GET/PATCH/DELETE /api/field-definitions/{id}` |
@@ -205,7 +208,25 @@ Die Vorlage ist ein ausgeblendetes Dokument: Sie erscheint nie in `GET /api/docu
 curl -s "${H[@]}" -X POST "$OPENBILL_URL/api/render" -d '{"scenario": "long_invoice", "locale": "de"}' | jq .errors
 ```
 
+`GET /api/documents/{id}/mail-preview` rendert den [Mailtext](/de/documents#mailtext) eines Dokuments so, wie er gespeichert ist (nichts wird gespeichert oder verschickt; Leserechte reichen). Die Antwort: `subject` und `body` als reiner Text, `errors` (`[{path, line, message}]`, Pfad `mail_subject` oder `mail_body`; der fehlerhafte Teil ist leer), `to` (vorgeschlagene Empfänger: die aktuelle E-Mail des Ansprechpartners des Dokuments, sonst des Kunden, sonst die aus dem Snapshot), `reply_to`, `attachments` (`[{filename, kind}]`, `kind` `pdf`, `xml` oder `attachment`), `can_send` und `reason`. Entwürfe bekommen nur Betreff und Text (`reason` `document_not_finalized`); bei abgeschlossenen Dokumenten ist `can_send` `true` und `reason` `null`, oder `reason` ist `mail_not_configured`, `mail_reply_to_missing` oder `mail_render_failed`. Textdokumente antworten mit `409` `document_type_not_sendable`. Dokumente nehmen `mail_subject` (höchstens 255 Zeichen) und `mail_body` (höchstens 20.000) wie die anderen Entwurfsfelder (`422` bei Textdokumenten), Dokumenttypen `mail_subject` und `default_mail_block_id` (ein Textbaustein mit `kind` `mail`), die Organisation `mail_reply_to`.
+
 `GET /api/render/sources` listet die Beispielszenarien und die letzten Dokumente, `GET /api/render/schema` die Felder, die ein Template je Ebene nutzen kann (`?document_type=invoice` filtert die eigenen Felder).
+
+## E-Mail
+
+`POST /api/documents/{id}/send` verschickt ein abgeschlossenes Angebot, eine Auftragsbestätigung, Rechnung oder Stornorechnung (siehe [E-Mail](/de/email)). Tokens brauchen `api:write` **und** `documents:send`; die Sitzung der App darf immer senden. Alle Felder sind optional:
+
+```bash
+curl -s "${H[@]}" -X POST "$OPENBILL_URL/api/documents/$ID/send" -d '{"to": ["ida@example.com"], "bcc_self": true}'
+```
+
+- `to`: 1 bis 10 Adressen. Ohne Angabe: die aktuelle E-Mail-Adresse des Ansprechpartners des Dokuments, sonst des Kunden, sonst die aus dem Snapshot (`422` an `to`, wenn es keine gibt). **Tokens** dürfen nur die E-Mail-Adresse des Kunden des Dokuments, eines seiner (nicht gelöschten) Kontakte oder die Antwortadresse nennen; alles andere ist `422` `recipient_not_allowed` mit dem Pfad `to.<Index>`.
+- `subject`, `body`: Betreff und Text nur für diese E-Mail (Liquid, gleiche Grenzen wie `mail_subject`/`mail_body`); das Dokument behält seine eigenen.
+- `bcc_self`: Blindkopie an die Antwortadresse.
+
+Die Antwort ist `202` mit der neuen Zeile des E-Mail-Logs, Status `queued`; der Queue-Worker verschickt sie. Ablehnungen: `409` `document_not_finalized`, `document_type_not_sendable`, `mail_not_configured`, `mail_reply_to_missing`; `422` `mail_render_failed` mit `errors`.
+
+Eine E-Mail (`GET /api/mails/{id}`) hat `kind` (`document`, `test`), `status` (`queued`, `sent`, `failed`), `document` (Kurzform), `from`, `from_name`, `to`, `bcc`, `reply_to`, `subject`, `body`, `attachments` (`filename`, `kind` `pdf`/`xml`/`attachment`, `document_id`, `sha256`), `attempts` (`at`, `error` je gescheitertem Versuch), `error`, `message_id`, `server_response`, `eml_sha256`, `eml_url`, `retry_of_id`, `actor_type`, `user_id`, `sent_at`. Das Log lesen braucht `api:read`. `GET /api/mails/{id}/eml` lädt die E-Mail so herunter, wie sie gesendet wurde (`message/rfc822`, `409` `no_eml`, wenn keine abgelegt ist). `POST /api/mails/{id}/retry` sendet eine fehlgeschlagene Dokument-E-Mail als neue Zeile erneut (`202`, gleiche Rechte und Empfängerregel; sonst `409` `mail_not_failed`). Dokumente haben `last_sent_at`, und `GET /api/documents/{id}` nennt ihre `mails` in Kurzform. `POST /api/organization/test-mail` (nur Sitzung der App) schickt sofort eine Testmail an die Antwortadresse: `201` mit der Zeile oder `503` `mail_send_failed` mit dem Fehler (die Zeile bleibt als `failed` im Log).
 
 ## Templates
 

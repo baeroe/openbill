@@ -24,6 +24,41 @@ final class ActionNotAllowedException extends DomainActionException
         return new self('conversion', Text::t('errors.conversion', ['from' => $from->value, 'to' => $to->value]));
     }
 
+    /** Only quotes, confirmations, invoices and cancellations are mailed, never text documents. */
+    public static function documentTypeNotSendable(): self
+    {
+        return new self('document_type_not_sendable', Text::t('errors.document_type_not_sendable'));
+    }
+
+    public static function documentNotFinalized(): self
+    {
+        return new self('document_not_finalized', Text::t('errors.document_not_finalized'));
+    }
+
+    /** MAIL_MAILER is log/array, smtp without host, or MAIL_FROM_ADDRESS is empty (App\Support\MailSettings). */
+    public static function mailNotConfigured(): self
+    {
+        return new self('mail_not_configured', Text::t('errors.mail_not_configured'));
+    }
+
+    /** Neither organization.mail_reply_to nor organization.email is set. */
+    public static function mailReplyToMissing(): self
+    {
+        return new self('mail_reply_to_missing', Text::t('errors.mail_reply_to_missing'));
+    }
+
+    /** The mail has no stored .eml (not sent, or storing it failed after the server accepted the mail). */
+    public static function noEml(): self
+    {
+        return new self('no_eml', Text::t('errors.no_eml'));
+    }
+
+    /** "Send again" only for a failed document mail. */
+    public static function mailNotFailed(): self
+    {
+        return new self('mail_not_failed', Text::t('errors.mail_not_failed'));
+    }
+
     /** At least one active owner must stay (role change or disabling). */
     public static function lastOwner(): self
     {

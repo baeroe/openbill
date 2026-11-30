@@ -82,6 +82,8 @@ final class GenerateRecurringDraft
             'closing' => $text($template->closing),
             'title' => $text($template->title),
             'body' => $text($template->body),
+            'mail_subject' => $text($template->mail_subject),
+            'mail_body' => $text($template->mail_body),
             'custom' => $custom($template->custom, FieldScope::Document),
             'recurring_document_id' => $plan->id,
             'recurring_period_start' => $period->start->format('Y-m-d'),

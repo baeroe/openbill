@@ -2,11 +2,15 @@
 
 use App\Actions\CreateDocument;
 use App\Actions\IssueApiToken;
+use App\Enums\ActorType;
 use App\Enums\DocumentType;
+use App\Enums\MailKind;
+use App\Enums\MailStatus;
 use App\Mcp\Servers\OpenbillServer;
 use App\Models\Customer;
 use App\Models\Document;
 use App\Models\Organization;
+use App\Models\SentMail;
 use App\Models\TaxRate;
 use App\Models\Unit;
 use App\Models\User;
@@ -124,6 +128,22 @@ function apiToken(array $abilities = ['api:read', 'api:write'], ?string $templat
         'abilities' => $abilities,
         'template_id' => $templateId,
     ])->plainTextToken;
+}
+
+/** Mail counts as configured (smtp with a host and a sender); the job tests switch to the array mailer. */
+function mailConfigured(): void
+{
+    config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => 'mailpit', 'mail.from.address' => 'billing@example.com']);
+}
+
+/** A row of the mail log written directly (a failed test mail, no document). */
+function testMailRow(array $attributes = []): SentMail
+{
+    return SentMail::query()->create([
+        'kind' => MailKind::Test, 'status' => MailStatus::Failed, 'from' => 'billing@example.com', 'to' => ['office@example.com'], 'bcc' => [],
+        'reply_to' => 'office@example.com', 'subject' => 'Test', 'body' => 'Test', 'attachments' => [], 'attempts' => [],
+        'actor_type' => ActorType::System, ...$attributes,
+    ]);
 }
 
 /** Sanctum's guard keeps the user of the first request; call this before a request with another (or a revoked) token. */

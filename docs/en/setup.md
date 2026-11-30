@@ -78,7 +78,7 @@ Without a terminal it reads the first line of its input instead, e.g. `docker co
 
 | What | Where |
 |---|---|
-| Archived PDFs and e-invoice XMLs, template assets, uploaded images and logos, the generated `APP_KEY` (`.app-key`) | volume `openbill-data` (`/var/www/html/storage/app` in the container) |
+| Archived PDFs and e-invoice XMLs, sent mails (`.eml` under `mails/`), template assets, uploaded images and logos, the generated `APP_KEY` (`.app-key`) | volume `openbill-data` (`/var/www/html/storage/app` in the container) |
 | Database | volume `openbill-db` (MariaDB) |
 | Settings | `.env` next to `docker-compose.yml`, or the block at the top of the standalone compose file |
 
@@ -90,7 +90,29 @@ Containers can be recreated at any time, the volumes stay. `docker compose down 
 - **mariadb**: only reachable by openbill (internal network, no published port). It runs with `--log-bin-trust-function-creators=1`: finalized documents are protected by database triggers, and creating triggers needs this switch (or the SUPER privilege) as soon as binary logging is on.
 - **gotenberg**: renders HTML to PDF/A-3. Only reachable by openbill and without internet access. Templates can come from untrusted packages, so Chromium runs no JavaScript and loads nothing but Gotenberg's own working files and `data:` URLs.
 
-Running openbill without this image (your own PHP server)? Then start the scheduler yourself: a cron entry `* * * * * cd /path/to/openbill && php artisan schedule:run` or a permanently running `php artisan schedule:work`.
+The container also runs the queue worker (`php artisan queue:work`, s6 service `queue`) that sends mails; see [Email](#email).
+
+Running openbill without this image (your own PHP server)? Then start the scheduler and the queue worker (`php artisan queue:work`, kept running by systemd or supervisor) yourself: a cron entry `* * * * * cd /path/to/openbill && php artisan schedule:run` or a permanently running `php artisan schedule:work`.
+
+## Email
+
+openbill can mail finalized documents (see [Email](/en/email)). It sends nothing until you set a mail server in `.env` (standalone file: the block at the top) and recreate the container with `docker compose up -d`:
+
+```ini
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.example.com
+MAIL_PORT=587
+MAIL_USERNAME=invoices@example.com
+MAIL_PASSWORD=…
+MAIL_FROM_ADDRESS=invoices@example.com
+MAIL_FROM_NAME="Studio Nordlicht"
+```
+
+`MAIL_SCHEME=smtps` for implicit TLS (port 465); empty uses STARTTLS when the server offers it. Without `MAIL_FROM_NAME` mails carry the name of the organization. `MAIL_MAILER=log` (the default) sends nothing. The credentials stay in the environment: they are never stored in the database, in the mail log or in error messages.
+
+Mails go out through the queue (database) and a worker that runs in the container next to nginx and PHP-FPM; nothing to add to the Compose file. **Settings → Organization → Send test mail** sends a mail to the reply-to address right away – it checks the mail server, not the worker. If mails stay `queued`, look at the container log. Each mail is kept as `.eml` in the data volume (`mails/<year>/`).
+
+At least once: if the container stops right after the mail server accepted a mail, before openbill stored that, the mail goes out a second time on the next try.
 
 ## Your own MariaDB
 

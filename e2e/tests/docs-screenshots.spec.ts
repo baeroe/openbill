@@ -126,7 +126,46 @@ const SHOTS: Shot[] = [
             await page.getByText(/CrossIndustryInvoice/).first().waitFor();
         },
     },
+    // sending needs MAIL_* (DDEV: Mailpit); the same finalized invoice, dialog before the card (which sends it once)
+    {
+        name: 'send-dialog',
+        open: async (page, locale) => {
+            await openInvoice0040(page, locale);
+            await page.getByRole('button', { name: locale === 'de' ? 'Senden' : 'Send', exact: true }).click();
+            await page.getByRole('dialog').getByText(/RE-\d{4}-0040\.xml/).waitFor();
+        },
+    },
+    {
+        name: 'mails-card',
+        open: async (page, locale) => {
+            const id = await openInvoice0040(page, locale);
+            const document = (await apiGet(page, `/api/documents/${id}`)) as { mails: unknown[] };
+            if (document.mails.length === 0) await apiPost(page, `/api/documents/${id}/send`, {});
+            await page.reload();
+            const card = page.getByTestId('mails-card');
+            await card.scrollIntoViewIfNeeded();
+            await card.getByText(locale === 'de' ? 'Verschickt' : 'Sent', { exact: true }).first().waitFor({ timeout: 30_000 });
+        },
+    },
+    // after mails-card: the sent mail of RE-…-0040 and the failed one of RE-…-0041 (DemoSeeder), the failed one open
+    {
+        name: 'mail-log',
+        open: async (page, locale) => {
+            await go(page, locale, '/mails');
+            await page.getByRole('button', { name: /max@alpenglueck\.example/ }).click();
+            await page.getByTestId('mail-detail').waitFor();
+        },
+    },
 ];
+
+/** The finalized e-invoice RE-…-0040 of the demo data; returns its id. */
+async function openInvoice0040(page: Page, locale: Locale): Promise<string> {
+    await go(page, locale, '/documents?q=0040');
+    await page.getByRole('link', { name: /RE-\d{4}-0040/ }).first().click();
+    await page.waitForURL(/\/documents\/[^/?]+$/);
+    await page.locator('.pp-page').first().waitFor();
+    return page.url().split('/').pop()!;
+}
 
 async function capture(page: Page, file: string): Promise<void> {
     await page.waitForLoadState('networkidle');

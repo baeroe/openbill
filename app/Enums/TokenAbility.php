@@ -10,4 +10,7 @@ enum TokenAbility: string
     case Mcp = 'mcp';
     case TemplatesRender = 'templates:render';
     case TemplatesWrite = 'templates:write';
+
+    /** Sending documents by mail (REST with api:write, MCP with mcp), only to addresses of the customer's master data. */
+    case DocumentsSend = 'documents:send';
 }

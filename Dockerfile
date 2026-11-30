@@ -63,7 +63,7 @@ ENV AUTORUN_ENABLED=false \
     DB_USERNAME=openbill \
     SESSION_DRIVER=database \
     CACHE_STORE=database \
-    QUEUE_CONNECTION=sync \
+    QUEUE_CONNECTION=database \
     MAIL_MAILER=log \
     GOTENBERG_URL=http://gotenberg:3000
 
@@ -73,8 +73,9 @@ USER root
 RUN install-php-extensions intl bcmath gd apcu
 # start-up: wait for the database, APP_KEY, migrations, built-in templates, owner, caches
 COPY --chmod=755 docker/entrypoint.d/ /etc/entrypoint.d/
-# s6 longrun "scheduler" (php artisan schedule:work) next to nginx and php-fpm, in the user bundle like them;
-# s6 starts it only after the entrypoint scripts, so it sees the config cache with APP_KEY
+# s6 longruns "scheduler" (php artisan schedule:work) and "queue" (php artisan queue:work, mails) next to nginx and
+# php-fpm, in the user bundle like them; s6 starts them only after the entrypoint scripts, so they see the config
+# cache with APP_KEY
 COPY --chmod=755 docker/s6-overlay/ /etc/s6-overlay/
 WORKDIR /var/www/html
 

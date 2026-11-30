@@ -12,6 +12,8 @@ export type DocumentTypeSetting = {
     template_id: string | null;
     default_intro_block_id: string | null;
     default_closing_block_id: string | null;
+    mail_subject: string | null;
+    default_mail_block_id: string | null;
     payment_term_days: number | null;
     validity_days: number | null;
     attachments: string[] | null;
@@ -40,13 +42,19 @@ export type Organization = {
     email: string;
     phone: string;
     website: string;
+    /** Reply-to of mailed documents; '' = email. */
+    mail_reply_to: string;
+    /** MAIL_* of the environment allow sending (read-only). */
+    mail_configured: boolean;
+    /** MAIL_FROM_ADDRESS (read-only). */
+    mail_from: string;
     taxation_mode: 'regular' | 'small_business';
     locale: string;
     custom: CustomValues;
     updated_at: string | null;
 };
 
-export type OrganizationInput = Omit<Organization, 'id' | 'has_logo' | 'updated_at'>;
+export type OrganizationInput = Omit<Organization, 'id' | 'has_logo' | 'updated_at' | 'mail_configured' | 'mail_from'>;
 
 export function useOrganization() {
     return useSWR<Organization>(keys.organization());
@@ -78,6 +86,8 @@ export type DocumentTypeInput = {
     template_id: string | null;
     default_intro_block_id: string | null;
     default_closing_block_id: string | null;
+    mail_subject: string | null;
+    default_mail_block_id: string | null;
     payment_term_days: number | null;
     validity_days: number | null;
     attachments: string[] | null;

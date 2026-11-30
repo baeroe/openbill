@@ -43,6 +43,14 @@ const MATRIX_ROUTES = [
     'delete draft' => ['DELETE', '/api/documents/{draft}', ['api:write']],
     'pdf' => ['GET', '/api/documents/{draft}/pdf', MATRIX_READ],
     'xml' => ['GET', '/api/documents/{draft}/xml', MATRIX_READ],
+    'mail preview' => ['GET', '/api/documents/{draft}/mail-preview', MATRIX_READ],
+    // sending needs documents:send on top of api:write (no matrix token has it; MailSendTest covers it)
+    'send document' => ['POST', '/api/documents/{draft}/send', []],
+    'list mails' => ['GET', '/api/mails', MATRIX_READ],
+    'show mail' => ['GET', '/api/mails/{mail}', MATRIX_READ],
+    'mail eml' => ['GET', '/api/mails/{mail}/eml', MATRIX_READ],
+    'retry mail' => ['POST', '/api/mails/{mail}/retry', []],
+    'test mail' => ['POST', '/api/organization/test-mail', []],
     'list recurring documents' => ['GET', '/api/recurring-documents', MATRIX_READ],
     'create recurring document' => ['POST', '/api/recurring-documents', ['api:write']],
     'show recurring document' => ['GET', '/api/recurring-documents/{plan}', MATRIX_READ],
@@ -125,6 +133,7 @@ beforeEach(function () {
     $this->block = TextBlock::factory()->create();
     $this->rate = TaxRate::query()->firstOrFail();
     $this->unit = Unit::query()->firstOrFail();
+    $this->mail = testMailRow();
     $this->plan = app(CreateRecurringDocument::class)->handle(systemActor(), [
         'name' => 'Monitoring', 'type' => 'invoice', 'interval_months' => 1, 'timing' => 'advance', 'start_on' => '2026-12-01',
     ]);
@@ -144,6 +153,7 @@ it('opens each endpoint only to the right abilities', function (string $method, 
         '{draft}' => $this->draft->id, '{A}' => $this->templateA->id, '{B}' => $this->templateB->id,
         '{customer}' => $this->customer->id, '{field}' => $this->field->id, '{block}' => $this->block->id,
         '{rate}' => $this->rate->id, '{unit}' => $this->unit->id, '{plan}' => $this->plan->id,
+        '{mail}' => $this->mail->id,
     ]);
     $plain = matrixToken($token, $this->templateA);
     $client = $plain === null ? $this : $this->withToken($plain);
@@ -194,7 +204,7 @@ it('has a matrix row for every API route (new routes need one)', function () {
     // metadata routes of API Platform hold no data; signed downloads are protected by their signature
     $open = ['api/{index?}{_format?}', 'api/contexts/{shortName?}{_format?}', 'api/.well-known/genid/{id}', 'api/errors/{status}{_format?}',
         'api/validation_errors/{id}', 'api/docs{_format?}', 'api/downloads/documents/{id}/{kind}'];
-    $placeholders = '/\\{(draft|A|B|customer|field|block|rate|unit|plan)\\}/';
+    $placeholders = '/\\{(draft|A|B|customer|field|block|rate|unit|plan|mail)\\}/';
     $covered = collect(MATRIX_ROUTES)
         ->map(fn (array $row): string => $row[0].' '.preg_replace($placeholders, '{id}', preg_replace('#/uploads/[^/]+$#', '/uploads/{name}', str_replace('/document-types/invoice', '/document-types/{type}', ltrim($row[1], '/')))))
         ->unique()->sort()->values()->all();

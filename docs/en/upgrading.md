@@ -24,6 +24,17 @@ All versions and their changes: https://github.com/baeroe/openbill/releases
 
 <!-- absolute links only: each section becomes the notes of the GitHub release (scripts/release-notes.sh) -->
 
+### 0.7.0
+
+- **Mail text:** quotes, order confirmations, invoices and cancellations have a mail subject and text (Liquid, plain text), with defaults per document type (subject and a text block of the new kind *Email*) and built-in texts in English and German. Recurring templates replace their placeholders in it. `GET /api/documents/{id}/mail-preview` renders it. The organization has a reply-to address. A migration adds the columns; sending follows in a later step. https://openbill.dev/en/documents#mail-text
+- **`MAIL_FROM_ADDRESS`** has no made-up default anymore: without it openbill reports mail as not configured.
+- **Sending by email:** finalized documents can be mailed (REST `POST /api/documents/{id}/send`, MCP `send-document`), every mail is kept in an immutable mail log with `.eml`, Message-ID and the answer of the mail server (`GET /api/mails`, MCP `list-mails`). A migration adds the table `mails`. https://openbill.dev/en/email
+- **Queue worker:** the image now runs `php artisan queue:work` next to the scheduler and uses `QUEUE_CONNECTION=database` (was `sync`). Nothing to change in the Compose file; your own PHP server needs a running `php artisan queue:work`. https://openbill.dev/en/setup#email
+- **New variables** `MAIL_MAILER` (default `log`, sends nothing), `MAIL_HOST`, `MAIL_PORT`, `MAIL_SCHEME`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` in both Compose files and `.env.docker.example`. Take them over into your Compose file if you copied it.
+- **New token ability `documents:send`:** existing tokens cannot send; give an agent a new token with it.
+- **Sending in the app:** the editor of a draft has the section *Email* (subject, text, text blocks, rendered result); finalized documents have **Send** (dialog with recipients, copy to me, subject, text and attachments) and the card **Sending** with every mail, **Send again** and the `.eml`. Settings: reply-to address, test mail and mail status (Organization), mail defaults per document type, the ability *Send documents* for new tokens. https://openbill.dev/en/documents#document-editor
+- **Email log:** the new page **Email log** in the navigation lists every mail with filters and a detail (attachments with SHA-256, Message-ID, server answer, attempts, `.eml`, **Send again**); the overview shows failed and stuck mails and links to their entry. The demo data contain a failed mail. https://openbill.dev/en/email#mail-log
+
 ### 0.6.0
 
 - **Recurring documents:** a template creates the same invoice, quote, order confirmation or text document on fixed dates as a normal draft (interval in months, in advance or in arrears, start, optional end, pause). The draft gets today's date and the service period; placeholders `{month}`, `{year}` and `{period}` are replaced; you check and finalize it by hand. New page **Recurring**, the card **Recurrence** in the editor of a template, **As recurring template** in the menu of a document; REST API `/api/recurring-documents` and four MCP tools. The overview shows generated drafts as *Generated from a template*. https://openbill.dev/en/recurring-documents

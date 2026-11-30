@@ -17,6 +17,7 @@ use App\Http\Api\ApiMiddleware;
 use App\Models\Document;
 use App\Models\Position;
 use App\Models\PositionGroup;
+use App\Models\SentMail;
 use App\State\Processor\DocumentActionProcessor;
 use App\State\Processor\DocumentProcessor;
 use App\State\Provider\DocumentProvider;
@@ -25,6 +26,7 @@ use App\Support\InvoiceBalance;
 use App\Support\IssueList;
 use App\Support\LegalLinks;
 use ArrayObject;
+use Carbon\CarbonImmutable;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 /**
@@ -134,6 +136,7 @@ final class DocumentResource
      * @param  array<string, mixed>|null  $totals
      * @param  list<array{path: string, message: string, code: string}>  $issues
      * @param  list<string>  $dropped_fields
+     * @param  list<array<string, mixed>>  $mails
      * @param  list<string>|list<array<string, mixed>>  $attachments
      */
     public function __construct(
@@ -169,6 +172,12 @@ final class DocumentResource
         public string $intro,
         #[Groups([self::ITEM])]
         public string $closing,
+        #[ApiProperty(description: 'not for text documents: mail subject (Liquid, at most 255 characters); empty: the default of the document type. New drafts start with that default; rendered by GET /api/documents/{id}/mail-preview')]
+        #[Groups([self::ITEM])]
+        public ?string $mail_subject,
+        #[ApiProperty(description: 'not for text documents: mail text (plain text with Liquid, at most 20000 characters); empty: the text block of the document type, else the built-in text')]
+        #[Groups([self::ITEM])]
+        public ?string $mail_body,
         #[ApiProperty(description: 'text documents only: title')]
         #[Groups([self::LIST, self::ITEM])]
         public ?string $title,
@@ -247,6 +256,12 @@ final class DocumentResource
         #[ApiProperty(writable: false, description: 'custom fields the target type does not use (only in the answer of convert/cancel)')]
         #[Groups([self::ITEM])]
         public array $dropped_fields,
+        #[ApiProperty(writable: false, description: 'when a mail of this document was last accepted by the mail server (mail log); null: never sent')]
+        #[Groups([self::LIST, self::ITEM])]
+        public ?string $last_sent_at,
+        #[ApiProperty(writable: false, description: 'item form: the mails of this document, newest first (short form; details: GET /api/mails?document_id=…)')]
+        #[Groups([self::ITEM])]
+        public array $mails,
         #[ApiProperty(writable: false)]
         #[Groups([self::LIST, self::ITEM])]
         public ?string $created_at,
@@ -278,6 +293,8 @@ final class DocumentResource
             valid_until: $document->valid_until?->toDateString(),
             intro: (string) $document->intro,
             closing: (string) $document->closing,
+            mail_subject: $document->mail_subject,
+            mail_body: $document->mail_body,
             title: $document->title,
             body: $document->body,
             slug: $document->slug,
@@ -306,6 +323,8 @@ final class DocumentResource
             totals: $totals === null ? null : [...$totals, 'lines' => new ArrayObject($totals['lines']), 'groups' => new ArrayObject($totals['groups'])],
             issues: $inspector === null || $document->isFinalized() ? [] : IssueList::toArray($inspector->issues($document)),
             dropped_fields: $droppedFields,
+            last_sent_at: self::lastSentAt($document),
+            mails: $inspector === null ? [] : $document->mails()->latest()->orderByDesc('id')->get()->map(fn (SentMail $mail): array => MailResource::short($mail))->all(),
             created_at: $document->created_at?->toAtomString(),
             updated_at: $document->updated_at?->toAtomString(),
         );
@@ -335,5 +354,15 @@ final class DocumentResource
                 'custom' => new ArrayObject($position->custom ?? []),
             ])->values()->all(),
         ])->values()->all();
+    }
+
+    /** Lists load it with withMax('mails', 'sent_at'); a single document asks the log. */
+    private static function lastSentAt(Document $document): ?string
+    {
+        $max = array_key_exists('mails_max_sent_at', $document->getAttributes())
+            ? $document->getAttribute('mails_max_sent_at')
+            : $document->mails()->max('sent_at');
+
+        return $max === null ? null : CarbonImmutable::parse((string) $max)->toAtomString();
     }
 }

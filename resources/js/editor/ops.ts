@@ -63,6 +63,7 @@ export function fromDocument(document: DocumentDetail): Draft {
         is_public: document.is_public ?? false,
         // finalized documents carry the frozen versions instead of short names; only drafts are edited
         attachments: document.is_locked ? [] : ((document.attachments ?? []) as string[]),
+        ...(document.type === 'text' ? {} : { mail_subject: document.mail_subject ?? '', mail_body: document.mail_body ?? '' }),
     };
 }
 
@@ -83,6 +84,7 @@ export function toPayload(draft: Draft): DraftPayload {
         groups: draft.groups,
         // the server refuses these fields on other types
         ...(draft.type === 'offer' || draft.type === 'confirmation' ? { attachments: draft.attachments ?? [] } : {}),
+        ...(draft.type === 'text' ? {} : { mail_subject: draft.mail_subject ?? '', mail_body: draft.mail_body ?? '' }),
         ...(draft.type === 'text' ? { title: draft.title, body: draft.body, slug: draft.slug, is_public: draft.is_public } : {}),
     };
 }

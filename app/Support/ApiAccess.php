@@ -13,6 +13,8 @@ use Laravel\Sanctum\TransientToken;
  * A toolkit token (templates:write with template_id) reads and writes only its own template and renders only with it.
  * SESSION: only the own UI (user management), never a token.
  * MCP: only a token with the ability "mcp", never the session of the UI.
+ * SEND: mailing documents – a token needs api:write and documents:send (MCP: mcp and documents:send, canSend()),
+ * so no token with older abilities can suddenly write to customers.
  */
 final class ApiAccess
 {
@@ -28,6 +30,8 @@ final class ApiAccess
 
     public const MCP = 'mcp';
 
+    public const SEND = 'send';
+
     /** Only the own UI (user management): no ability opens it, only the session. */
     public const SESSION = 'session';
 
@@ -40,6 +44,7 @@ final class ApiAccess
         self::TEMPLATE_WRITE => ['api:write'],
         self::MCP => ['mcp'],
         self::SESSION => [],
+        self::SEND => [],
     ];
 
     public static function allows(?HasAbilities $token, string $rule, ?string $templateId = null): bool
@@ -54,6 +59,9 @@ final class ApiAccess
             // the own UI may use every API endpoint, but the MCP server answers tokens only (spec 6)
             return $rule !== self::MCP;
         }
+        if ($rule === self::SEND) {
+            return $token->can(TokenAbility::ApiWrite->value) && self::canSend($token);
+        }
         foreach (self::OPEN[$rule] as $ability) {
             if ($token->can($ability)) {
                 return true;
@@ -65,6 +73,12 @@ final class ApiAccess
             && $token instanceof PersonalAccessToken
             && $token->template_id === $templateId
             && $token->can(TokenAbility::TemplatesWrite->value);
+    }
+
+    /** The session of the UI, or a token with documents:send (REST also needs api:write, MCP mcp). */
+    public static function canSend(?HasAbilities $token): bool
+    {
+        return $token instanceof TransientToken || ($token !== null && $token->can(TokenAbility::DocumentsSend->value));
     }
 
     /**

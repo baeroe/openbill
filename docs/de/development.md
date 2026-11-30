@@ -30,10 +30,11 @@ ddev exec pnpm dev              # Vite mit Hot Reload, laufen lassen
 |---|---|
 | App | `https://openbill.ddev.site` (`/en/…` und `/de/…`) |
 | Vite-Dev-Server | `https://openbill.ddev.site:5173` |
-| Mailpit | `ddev mailpit` |
+| Mailpit | `ddev mailpit`: jede E-Mail, die openbill lokal verschickt, landet hier (`.env`: `MAIL_MAILER=smtp`, Host `127.0.0.1`, Port `1025`) |
 | Gotenberg (PDF) | `http://gotenberg:3000` innerhalb der Container |
 | Datenbank | `ddev mysql`, Nutzer/Passwort/Datenbank `db` |
 | Scheduler | `php artisan schedule:work` als DDEV-Daemon (`web_extra_daemons` in `.ddev/config.yaml`), startet mit `ddev start` |
+| Queue-Worker | `php artisan queue:work` als DDEV-Daemon (verschickt E-Mails); nach Änderungen am PHP-Code `ddev exec php artisan queue:restart`, damit er den neuen Code lädt |
 | Diese Doku | `ddev exec pnpm --dir docs dev` → `https://openbill.ddev.site:5174/de/` |
 
 Gotenberg läuft gehärtet, weil Templates aus fremden Paketen kommen können: Chromium führt kein JavaScript aus und darf nur Gotenbergs eigene Arbeitsdateien und `data:`-URLs laden (`.ddev/docker-compose.gotenberg.yaml`; CI startet es mit denselben Schaltern). `docker-compose.yml` startet es mit denselben Schaltern, und alle drei Stellen (DDEV, CI, Compose) nutzen dasselbe per Digest gepinnte Image; `tests/Feature/DockerSetupTest.php` schlägt fehl, wenn sie auseinanderlaufen.

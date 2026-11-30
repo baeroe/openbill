@@ -29,6 +29,7 @@ php artisan app:create-token admin@example.com --name=agent --ability=api:read -
 | `templates:render` | previews: `POST /api/render`, `GET /api/render/sources`, `GET /api/render/schema`. **This is read access to all documents:** the token can render every document (customer, address, positions, amounts) and `render/sources` lists recent documents with number and customer name. The toolkit needs this to preview templates with real documents. |
 | `templates:write` | reading and writing **one** template (`--template=<id>`): `GET /api/templates/{id}`, `GET /api/templates/{id}/package`, `PUT /api/templates/{id}/files`. The [template toolkit](/en/template-toolkit) download creates such a token together with `templates:render`; such a bound token renders (`POST /api/render`) only with its own template, named as `template_id` (missing or another → 403). |
 | `mcp` | the [MCP server](/en/mcp) only (no REST endpoint) |
+| `documents:send` | sending documents by email, together with `api:write` (REST) or `mcp` (MCP), and only to addresses from the customer's master data (see [Email](#email)); no other ability includes it |
 
 Without a valid token the API answers `401`, with a token that lacks the ability `403`. A revoked or expired token gets `401`.
 
@@ -87,6 +88,8 @@ Paths come in two forms. **Validation** uses the position in the request: `group
 | Documents | `GET/POST /api/documents` (`?type= &status= &customer_id= &q= &date_from= &date_to= &sort=`), `GET/PATCH/DELETE /api/documents/{id}` |
 | Document actions | `POST /api/documents/{id}/finalize`, `…/status` (`{"status": "accepted"}`), `…/convert` (`{"type": "invoice"}`), `…/cancel`, `…/duplicate` |
 | Downloads | `GET /api/documents/{id}/pdf` (`?inline=1`), `GET /api/documents/{id}/xml` |
+| Mail preview | `GET /api/documents/{id}/mail-preview` (see [Previews](#previews)) |
+| Email | `POST /api/documents/{id}/send`, `GET /api/mails` (`?status= &kind= &document_id= &customer_id= &date_from= &date_to= &q=`), `GET /api/mails/{id}`, `GET /api/mails/{id}/eml`, `POST /api/mails/{id}/retry` (see [below](#email)) |
 | Recurring documents | `GET/POST /api/recurring-documents` (`?customer_id= &type=`), `GET/PATCH/DELETE /api/recurring-documents/{id}`, `POST …/{id}/pause`, `…/resume`, `…/generate` (see [below](#recurring-documents)) |
 | Position suggestions | `GET /api/position-suggestions` (`?q= &limit=`) |
 | Custom fields | `GET/POST /api/field-definitions` (`?scope= &doc_type=`), `GET/PATCH/DELETE /api/field-definitions/{id}` |
@@ -205,7 +208,25 @@ The template is a hidden document: it never shows up in `GET /api/documents` and
 curl -s "${H[@]}" -X POST "$OPENBILL_URL/api/render" -d '{"scenario": "long_invoice", "locale": "en"}' | jq .errors
 ```
 
+`GET /api/documents/{id}/mail-preview` renders the [mail text](/en/documents#mail-text) of a document as it is saved (nothing is stored or sent; read rights are enough). The answer: `subject` and `body` as plain text, `errors` (`[{path, line, message}]`, path `mail_subject` or `mail_body`; the part with the error is empty), `to` (suggested recipients: the current email of the document's contact, else of the customer, else the one in the snapshot), `reply_to`, `attachments` (`[{filename, kind}]`, `kind` `pdf`, `xml` or `attachment`), `can_send` and `reason`. Drafts only get subject and text (`reason` `document_not_finalized`); for finalized documents `can_send` is `true` and `reason` `null`, or `reason` is `mail_not_configured`, `mail_reply_to_missing` or `mail_render_failed`. Text documents answer `409` `document_type_not_sendable`. Documents take `mail_subject` (at most 255 characters) and `mail_body` (at most 20,000) like the other draft fields (`422` on text documents), document types `mail_subject` and `default_mail_block_id` (a text block with `kind` `mail`), the organization `mail_reply_to`.
+
 `GET /api/render/sources` lists the sample scenarios and recent documents, `GET /api/render/schema` the fields a template can use per level (`?document_type=invoice` filters custom fields).
+
+## Email
+
+`POST /api/documents/{id}/send` mails a finalized quote, order confirmation, invoice or cancellation (see [Email](/en/email)). Tokens need `api:write` **and** `documents:send`; the session of the app may always send. All fields are optional:
+
+```bash
+curl -s "${H[@]}" -X POST "$OPENBILL_URL/api/documents/$ID/send" -d '{"to": ["ida@example.com"], "bcc_self": true}'
+```
+
+- `to`: 1 to 10 addresses. Default: the current email of the document's contact, else of the customer, else the one in the snapshot (`422` at `to` when there is none). **Tokens** may only name the email of the document's customer, of one of its contacts (not deleted) or the reply-to address; anything else is `422` `recipient_not_allowed` with the path `to.<index>`.
+- `subject`, `body`: subject and text for this mail only (Liquid, same limits as `mail_subject`/`mail_body`); the document keeps its own.
+- `bcc_self`: blind copy to the reply-to address.
+
+The answer is `202` with the new row of the mail log, status `queued`; the queue worker sends it. Refusals: `409` `document_not_finalized`, `document_type_not_sendable`, `mail_not_configured`, `mail_reply_to_missing`; `422` `mail_render_failed` with `errors`.
+
+A mail (`GET /api/mails/{id}`) has `kind` (`document`, `test`), `status` (`queued`, `sent`, `failed`), `document` (short form), `from`, `from_name`, `to`, `bcc`, `reply_to`, `subject`, `body`, `attachments` (`filename`, `kind` `pdf`/`xml`/`attachment`, `document_id`, `sha256`), `attempts` (`at`, `error` per failed try), `error`, `message_id`, `server_response`, `eml_sha256`, `eml_url`, `retry_of_id`, `actor_type`, `user_id`, `sent_at`. Reading the log needs `api:read`. `GET /api/mails/{id}/eml` downloads the mail as sent (`message/rfc822`, `409` `no_eml` when none is stored). `POST /api/mails/{id}/retry` sends a failed document mail again as a new row (`202`, same rights and recipient rule; `409` `mail_not_failed` otherwise). Documents have `last_sent_at`, and `GET /api/documents/{id}` lists their `mails` in short form. `POST /api/organization/test-mail` (session of the app only) sends a test mail to the reply-to address right away: `201` with the row, or `503` `mail_send_failed` with the error (the row stays in the log as `failed`).
 
 ## Templates
 

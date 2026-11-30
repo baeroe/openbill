@@ -189,4 +189,10 @@ class Document extends Model
         // ULIDs are monotonic, so id breaks ties within the same second
         return $this->hasMany(DocumentEvent::class)->orderBy('created_at')->orderBy('id');
     }
+
+    /** @return HasMany<SentMail, $this> rows of the mail log of this document */
+    public function mails(): HasMany
+    {
+        return $this->hasMany(SentMail::class);
+    }
 }

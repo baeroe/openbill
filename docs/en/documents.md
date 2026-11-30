@@ -26,6 +26,32 @@ Items and optional items can have a **discount**: a percentage of the line amoun
 
 Amounts and quantities are exact decimals. Through the API they are sent as strings with a dot (`"12.50"`); numbers like `12.5` or `"12,5"` are rejected with a message for that field. Quantities and unit prices have at most 11 digits before the dot (and 4 after it); line, group and document totals may be at most 9,999,999,999,999.99. Larger values are rejected with a message at the position (or the positions) instead of being saved.
 
+## Mail text
+
+Quotes, order confirmations, invoices and cancellations carry the **subject** and **text** of the mail that sends them (sending: see [Email](/en/email)). A new draft starts with the defaults of its document type: the subject field and the text block of the kind *Email* (see [Settings](/en/settings#document-types)). Duplicating copies the mail text, converting (e.g. quote → order confirmation) starts with the defaults of the new type, and [recurring documents](/en/recurring-documents#placeholders) replace `{month}`, `{year}` and `{period}` in it. Like everything else, the mail text is locked once the document is finalized.
+
+When a document has no own subject or text, the default of its document type is used, and without one a built-in text in the document language: a greeting with the contact's name, the number, for invoices the amount and the due date, and the name of your organization.
+
+Subject and text are plain text with the same Liquid placeholders as templates and text blocks. They are filled in when the mail is rendered, from the data of the document (finalized: from its snapshot). Nothing is escaped for HTML: `Müller & Söhne` stays `Müller & Söhne`. The subject becomes one line of at most 255 characters.
+
+::: v-pre
+```liquid
+Invoice {{ document.number }} from {{ org.name }}
+```
+
+```liquid
+{% if contact.full_name != blank %}Hello {{ contact.full_name }},{% else %}Hello,{% endif %}
+
+please find attached our invoice {{ document.number }} for {{ document.gross_total | money }}.
+Please pay by {{ document.due_date | date }}.
+
+Kind regards
+{{ org.name }}
+```
+:::
+
+`GET /api/documents/{id}/mail-preview` shows the rendered mail and Liquid errors with field and line (see [REST API](/en/api#previews)); `POST /api/documents/{id}/send` sends a finalized document, a Liquid error then answers `422` with field and line. Text documents are never mailed and have no mail text.
+
 ## Text documents
 
 A **text document** (type `text`) is for terms and conditions, service descriptions and small contracts: a title and a text in Markdown (at most 100,000 characters), the usual date and custom fields of the document level, and optionally a customer. It has no positions, no taxes and no totals, so it never counts in the overview, the sums of the document list, "open" or "overdue", and it cannot be converted or cancelled.
@@ -119,7 +145,7 @@ Every change to a document is logged with who made it (user, API token or the sy
 
 ![The overview with open amounts, what needs attention and recently edited documents](/screenshots/en/overview.png)
 
-After logging in you land on the overview. Four figures sum up the money side: open invoices, how much of that is overdue, open quotes, and what was paid this month (with the total since the start of the year). The figures of open invoices and quotes open the matching filtered list. **Needs your attention** lists overdue invoices first, then open quotes whose validity ends within seven days or has ended, then drafts: first those generated from a [recurring template](/en/recurring-documents) ("Generated from a template"), then the others. **Recently edited** shows the six documents changed last.
+After logging in you land on the overview. Four figures sum up the money side: open invoices, how much of that is overdue, open quotes, and what was paid this month (with the total since the start of the year). The figures of open invoices and quotes open the matching filtered list. **Needs your attention** lists overdue invoices first, then documents whose email failed or hangs in the queue (the row opens the entry in the [email log](/en/email#mail-log)), then open quotes whose validity ends within seven days or has ended, then drafts: first those generated from a [recurring template](/en/recurring-documents) ("Generated from a template"), then the others. **Recently edited** shows the six documents changed last.
 
 ### Document list
 
@@ -140,9 +166,16 @@ Every document opens in the editor: the form on the left, a live preview on the 
 - **Header fields:** customer, contact (the customer's default contact is preselected), date, valid until (quotes), service period (invoices and cancellations), due date (invoices), document language and template, plus the document's custom fields. A cancellation always keeps the customer of its invoice.
 - **Positions:** organize positions in groups, each with its subtotal. Drag groups and positions by their handle – also with the keyboard: focus the handle, press Space, move with the arrow keys, press Space again. A position is a service, a text line or, in quotes, an optional service that is shown but not added to the total. While you type a title, openbill suggests positions from earlier documents with their price, unit and tax rate. Numbers can be typed with a comma or a dot (`12,5` or `12.5`); invalid input is marked and not saved. **Add discount** in the menu of a position adds a discount line below it: the value, `%` or `€`, and the line amount it is taken from; the × removes it again. Removing a group or a position can be undone from the message that appears.
 - **Texts:** introduction and closing text, typed or inserted from text blocks.
+- **Email:** in a draft, the section *Email* holds the subject and text of the mail (see [mail text](#mail-text)); empty fields use the defaults of the document type. **Insert text block** offers the text blocks of the kind *Email* first. Below, openbill shows the mail as it will be sent, rendered from the saved state, or the Liquid error with its line.
 - **Totals and check:** net, VAT per rate, total, optional positions and legal notes come from the server, as do the line and group totals. The check panel lists what the document's compliance profile still requires; click an entry to jump to the field. Entries about the customer link to the customer; entries about your organization open the organization settings at the right field.
 - **Saving:** changes are saved automatically shortly after you stop typing; the header shows *Unsaved*, *Saving …* and *Saved*. Leaving the page or closing the tab saves first. Logging out saves too and sends deletions still waiting for their undo message, waiting at most three seconds for both; a message says that you are being logged out. If your session had ended already, logging out simply takes you to the login. If logging out fails (for example without a connection, or without an answer within ten seconds), you stay signed in, editing and saving go on, and a message says so. If saving fails because of the connection, openbill tries again on its own (or right away with **Try again**); invalid input is marked at its field. If the document was finalized or deleted elsewhere in the meantime (another tab, the API or MCP), the editor stops saving and says so. Two people editing the same draft at the same time overwrite each other's changes – the last save wins. If your session has expired, openbill keeps the changes since the last save in this tab and sends you to the login; open the document again after logging in (as the same person, within a day) and they are back and get saved. If the draft was changed in the meantime (for example over the API), the newer state stays and a message says that your changes were not restored. Known limits: if the tab is closed while a save is still on its way, in rare cases the older save can arrive last; very large drafts (several hundred positions) cannot be sent at all while the tab closes.
 - **Actions:** **Finalize** asks for confirmation and names the number the document will get; with missing required details it jumps to the first one instead. Finalized documents are read-only. Depending on the status you can change it (for example *Mark as accepted*, *Mark as paid*), convert a document along the chain, cancel an invoice, duplicate a document, download the PDF (drafts with a watermark) and delete a draft – with **Undo** while the message is visible.
+- **Sending:** a finalized quote, order confirmation, invoice or cancellation has the button **Send**. The dialog is filled in with the recipient (the email of the contact, otherwise of the customer; several addresses separated by commas), the rendered subject and text and the attachments – the archived PDF, the XML of an e-invoice and the frozen attachments of a quote. **Copy to me** sends a blind copy to the reply-to address. A changed subject or text applies to this one mail only. If sending is not set up or the reply-to address is missing, **Send** is disabled and the card **Sending** links to the settings. The card lists every mail of the document with status (*Queued*, *Sent*, *Failed*), recipients, time and the last error; it updates itself while a mail waits in the queue. **Send again** queues a failed mail once more with the same content, a sent mail offers its `.eml` for download, and **In the log** opens the entry in the email log. Under the heading the editor shows *Sent on … to …*. Details: [Email](/en/email).
+
+![The dialog for sending a finalized invoice, prefilled with recipient, subject, text and attachments](/screenshots/en/send-dialog.png)
+
+![The card Sending of a finalized invoice with a sent mail](/screenshots/en/mails-card.png)
+
 - **Recurring:** **More actions → As recurring template** (every document but a cancellation) turns a copy of the document into the template of a [recurring document](/en/recurring-documents). The editor of a template shows the card **Recurrence** instead of **Finalize**; a draft generated from a template names the template and its period above the form.
 - **Chain and e-invoice:** above the form, the chain links the quote, order confirmation, invoice and cancellation that belong together. With the e-invoice profile, the tab **E-invoice** shows the XML of a finalized invoice or cancellation (copy or download); for drafts it explains that the XML is created when finalizing.
 

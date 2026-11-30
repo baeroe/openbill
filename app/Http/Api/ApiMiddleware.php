@@ -15,6 +15,9 @@ final class ApiMiddleware
 
     public const TEMPLATE_WRITE = ['auth:sanctum', 'api.ability:template-write'];
 
+    /** Sending mails: the session, or a token with api:write and documents:send. */
+    public const SEND = ['auth:sanctum', 'api.ability:send'];
+
     /** Session of the own UI only (user management); every API token gets 403. */
     public const SESSION = ['auth:sanctum', 'api.ability:session'];
 }

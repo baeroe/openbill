@@ -1,5 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import { AlarmClock, ArrowUpRight, CircleCheck, FilePen, FilePlus2, FileText, Hourglass, Repeat, type LucideIcon } from 'lucide-react';
+import { AlarmClock, ArrowUpRight, CircleCheck, FilePen, FilePlus2, FileText, Hourglass, MailWarning, Repeat, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { DocumentStatus, DocumentType } from '@/api/types';
 import { DocumentAmount } from '@/components/document-amount';
@@ -11,7 +11,7 @@ import { path, t, tn } from '@/lib/i18n';
 import type { SharedProps } from '@/types';
 
 type Figure = { gross: string; count: number };
-type Reason = 'overdue' | 'offer_expired' | 'offer_expiring' | 'recurring' | 'draft';
+type Reason = 'overdue' | 'mail_failed' | 'mail_stuck' | 'offer_expired' | 'offer_expiring' | 'recurring' | 'draft';
 
 /** One row of App\Support\Overview. */
 export type OverviewDocument = {
@@ -25,6 +25,8 @@ export type OverviewDocument = {
     is_overdue: boolean;
     reason: Reason | null;
     reason_date: string | null;
+    /** mail_failed / mail_stuck: the row of the mail log */
+    mail_id?: string;
 };
 
 export type OverviewData = {
@@ -36,6 +38,8 @@ export type OverviewData = {
 
 const ATTENTION: Record<Reason, { icon: LucideIcon; tone: string }> = {
     overdue: { icon: AlarmClock, tone: 'bg-bad-soft text-bad' },
+    mail_failed: { icon: MailWarning, tone: 'bg-bad-soft text-bad' },
+    mail_stuck: { icon: MailWarning, tone: 'bg-warn-soft text-warn' },
     offer_expired: { icon: Hourglass, tone: 'bg-warn-soft text-warn' },
     offer_expiring: { icon: Hourglass, tone: 'bg-warn-soft text-warn' },
     recurring: { icon: Repeat, tone: 'bg-surface-2 text-muted' },
@@ -55,6 +59,10 @@ function attentionText(document: OverviewDocument, today: string): string {
     switch (document.reason) {
         case 'overdue':
             return t('overview.due', { when: relativeDays(date, today) });
+        case 'mail_failed':
+            return t('overview.mail_failed', { when: relativeDays(date, today) });
+        case 'mail_stuck':
+            return t('overview.mail_stuck', { when: relativeDays(date, today) });
         case 'offer_expired':
             return t('overview.offer_expired');
         case 'offer_expiring':
@@ -212,7 +220,8 @@ function FigureTile({ label, value, note, href, bad = false }: { label: string; 
 function AttentionRow({ document, today }: { document: OverviewDocument; today: string }) {
     const { icon: Icon, tone } = ATTENTION[document.reason ?? 'draft'];
     return (
-        <Link href={path(`/documents/${document.id}`)} className={cx(ROW, 'grid-cols-[2rem_minmax(0,1fr)_auto]')}>
+        // mail rows open their entry in the mail log
+        <Link href={document.mail_id ? path(`/mails?mail=${document.mail_id}`) : path(`/documents/${document.id}`)} className={cx(ROW, 'grid-cols-[2rem_minmax(0,1fr)_auto]')}>
             <span className={cx('grid size-8 place-items-center rounded-full [&_svg]:size-4', tone)}>
                 <Icon aria-hidden />
             </span>

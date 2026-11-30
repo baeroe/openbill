@@ -48,3 +48,4 @@ openbill finds the restored `APP_KEY` in the data volume, so existing sessions s
 - `docker compose down -v` deletes both volumes. Without `-v`, `down` keeps them.
 - Moving to a new server is backup on the old one plus restore on the new one, with the same `.env`.
 - `app:prune-images` deletes images for good – run it after a backup.
+- The data volume also holds the sent mails as `.eml` (`mails/<year>/`, the proof of the [mail log](/en/email#proof)); the database holds the log itself. Back up both together.

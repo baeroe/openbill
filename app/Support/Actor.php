@@ -24,6 +24,12 @@ final readonly class Actor
         return new self(ActorType::Token, $tokenId, $userId);
     }
 
+    /** The actor stored with a row (document_events, mails), e.g. for the queue job that finishes its work. */
+    public static function stored(ActorType $type, ?string $id, ?string $userId): self
+    {
+        return new self($type, $id, $userId);
+    }
+
     /** Console commands and seeders. */
     public static function system(): self
     {

@@ -1,4 +1,5 @@
 /** Shapes of the REST API (phase 4, docs/superpowers/plans/2026-10-11-phase-04-api.md "Interfaces"). Amounts are strings. */
+import type { MailShort } from './mails';
 import type { RecurringPlan } from './recurring';
 
 export type DocumentType = 'offer' | 'confirmation' | 'invoice' | 'cancellation' | 'text';
@@ -125,7 +126,7 @@ export type FieldDefinition = {
 export type PositionKind = 'item' | 'text' | 'optional';
 export type DiscountType = 'percent' | 'amount';
 export type ComplianceProfile = 'basic' | 'en16931';
-export type TextBlockKind = 'intro' | 'closing' | 'payment' | 'note' | 'clause';
+export type TextBlockKind = 'intro' | 'closing' | 'payment' | 'note' | 'clause' | 'mail';
 
 /**
  * A position as GET/PATCH /api/documents/{id} carries it; quantity, price and discount are decimal strings.
@@ -177,6 +178,12 @@ export type DocumentDetail = DocumentSummary & {
     service_date_end: string | null;
     intro: string;
     closing: string;
+    /** Not for text documents: mail subject/text (Liquid); null or '' = the default of the document type. */
+    mail_subject?: string | null;
+    mail_body?: string | null;
+    /** Not for text documents: when the newest mail went out, and the mails (newest first, short form). */
+    last_sent_at?: string | null;
+    mails?: MailShort[];
     template_id: string | null;
     custom: CustomValues;
     groups: ApiGroup[];

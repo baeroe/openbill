@@ -10,7 +10,7 @@ import { t } from '@/lib/i18n';
 import { scheduleDelete, usePendingDeletes } from '@/lib/pending-delete';
 import { toast } from '@/lib/toast';
 
-const KINDS: TextBlockKind[] = ['intro', 'closing', 'payment', 'note', 'clause'];
+const KINDS: TextBlockKind[] = ['intro', 'closing', 'payment', 'note', 'clause', 'mail'];
 const PLACEHOLDERS = ['{{ contact.first_name }}', '{{ customer.name }}', '{{ document.number }}', '{{ document.due_date | date }}', '{{ document.gross_total | money }}'];
 
 export function TextBlockSettings() {
@@ -140,7 +140,7 @@ function TextBlockDrawer({ initial, id, onClose }: { initial: TextBlockInput; id
                         </option>
                     ))}
                 </Select>
-                <Textarea label={t('settings.block_body')} rows={7} value={block.body} error={errors.body} onChange={(e) => setBlock({ ...block, body: e.target.value })} />
+                <Textarea label={t('settings.block_body')} rows={7} value={block.body} error={errors.body} hint={block.kind === 'mail' ? t('settings.block_mail_hint') : undefined} onChange={(e) => setBlock({ ...block, body: e.target.value })} />
                 <div className="grid gap-2">
                     <span className="text-xs text-muted">{t('settings.block_placeholders')}</span>
                     <div className="flex flex-wrap gap-1.5">

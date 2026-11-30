@@ -17,19 +17,20 @@ const SPEC_TOOLS = [
     'list-field-definitions', 'save-field-definition', 'list-templates', 'get-template', 'update-template',
     'render-template-preview', 'get-settings', 'update-organization', 'list-tax-rates-and-units', 'list-text-blocks',
     'list-recurring-documents', 'create-recurring-document', 'update-recurring-document', 'generate-recurring-document',
+    'send-document', 'list-mails',
 ];
 
 const READ_ONLY_TOOLS = [
     'get-overview', 'list-customers', 'get-customer', 'list-documents', 'get-document', 'get-document-pdf-url',
     'list-field-definitions', 'list-templates', 'get-template', 'render-template-preview', 'get-settings',
-    'list-tax-rates-and-units', 'list-text-blocks', 'list-recurring-documents',
+    'list-tax-rates-and-units', 'list-text-blocks', 'list-recurring-documents', 'list-mails',
 ];
 
 const ADDITIVE_TOOLS = ['create-customer', 'create-document', 'duplicate-document', 'convert-document', 'create-recurring-document', 'generate-recurring-document'];
 
 const DESTRUCTIVE_TOOLS = [
     'update-customer', 'update-document', 'update-organization', 'update-template', 'save-field-definition',
-    'set-document-status', 'finalize-document', 'cancel-invoice', 'update-recurring-document',
+    'set-document-status', 'finalize-document', 'cancel-invoice', 'update-recurring-document', 'send-document',
 ];
 
 /**
@@ -60,7 +61,7 @@ function openbillInstructions(): string
  */
 function mentionedToolNames(string $text): array
 {
-    preg_match_all('/\b(?:get|list|create|update|finalize|set|convert|cancel|duplicate|save|render)-[a-z]+(?:-[a-z]+)*/', $text, $matches);
+    preg_match_all('/\b(?:get|list|create|update|finalize|set|convert|cancel|duplicate|save|render|send)-[a-z]+(?:-[a-z]+)*/', $text, $matches);
 
     return array_values(array_unique($matches[0]));
 }
@@ -105,9 +106,10 @@ it('annotates read-only, additive and destructive tools', function () {
     foreach (['update-customer', 'update-document', 'update-organization', 'update-template', 'set-document-status', 'cancel-invoice', 'update-recurring-document'] as $name) {
         expect($tools[$name]->toArray()['annotations'])->toMatchArray(['idempotentHint' => true]);
     }
-    // every tool touches only openbill's own data, and has a short title instead of the class name
+    // every tool touches only openbill's own data – except send-document, which mails the customer – and has a
+    // short title instead of the class name
     foreach ($tools as $name => $tool) {
-        expect($tool->toArray()['annotations'])->toMatchArray(['openWorldHint' => false])
+        expect($tool->toArray()['annotations'])->toMatchArray(['openWorldHint' => $name === 'send-document'])
             ->and($tool->title())->not->toEndWith('Tool', $name);
     }
 });

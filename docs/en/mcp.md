@@ -40,7 +40,7 @@ Without the settings page, the Artisan command from [REST API → Authentication
 
 Only a token with the ability `mcp` gets in. Without a token, or with a revoked or expired one, the server answers `401`; a token without `mcp` gets `403`. The login of the browser does not work for `/mcp`. An `mcp` token reaches no REST endpoint – give a token several abilities if a script needs both.
 
-An `mcp` token can do everything the tools offer, including finalizing documents and marking invoices as paid, in the name of the user who created it. Tools that change or finalize data are marked as destructive (`destructiveHint`), reading tools as read-only, so clients can ask before running them; the server instructions also tell agents to ask before finalizing, cancelling or marking as paid.
+An `mcp` token can do everything the tools offer except sending email, including finalizing documents and marking invoices as paid, in the name of the user who created it. Tools that change or finalize data are marked as destructive (`destructiveHint`), reading tools as read-only, so clients can ask before running them; the server instructions also tell agents to ask before finalizing, cancelling or marking as paid.
 
 ## Tools
 
@@ -49,13 +49,15 @@ An `mcp` token can do everything the tools offer, including finalizing documents
 | `get-overview` | Key figures (open, overdue, offers, paid; invoices count with what is left after partial cancellations), documents that need attention, recently edited ones |
 | `list-customers`, `get-customer` | Customers with contacts; search and pages |
 | `create-customer`, `update-customer` | Create or change a customer; `contacts` is the complete list |
-| `list-documents`, `get-document` | Documents in short form with filters; one document completely, with totals and open issues (finalized public texts also with `public_url`) |
+| `list-documents`, `get-document` | Documents in short form with filters; one document completely, with totals and open issues (finalized public texts also with `public_url`; `last_sent_at` and its `mails` in short form) |
 | `create-document`, `update-document` | Create a draft (offer, confirmation, invoice, text) or change it; text documents take `title`, `body` (Markdown), `slug` and `is_public` instead of groups, quotes and confirmations `attachments` (short names of finalized text documents); `groups` replaces all groups and positions, a position can carry a discount (`discount_type` `percent` or `amount`, `discount_value`); all types except text take the mail text `mail_subject` and `mail_body` |
 | `duplicate-document` | Copy a document into a new draft |
 | `finalize-document` | Check, assign the number, archive the PDF (and the e-invoice XML) – cannot be undone |
 | `set-document-status` | Accepted, rejected, done, paid, back to open |
 | `convert-document` | Accepted offer into a confirmation or invoice, confirmation into an invoice |
 | `cancel-invoice` | Cancellation draft of an open or paid invoice (reduce its positions for a partial cancellation) |
+| `send-document` | Mail a finalized document to the customer (needs `documents:send`, see [below](#email)) |
+| `list-mails` | The mail log: status, recipients, every failed attempt with its error, Message-ID, answer of the mail server |
 | `get-document-pdf-url` | Signed links to the PDF (and the XML of an e-invoice), 15 minutes, no token needed; a finalized quote also lists the links of its frozen attachments |
 | `list-field-definitions`, `save-field-definition` | Custom fields: list, create, change |
 | `list-templates`, `get-template`, `update-template` | Templates with their Liquid and CSS sources; built-in ones are read-only |
@@ -80,6 +82,10 @@ An agent can design or change a template inside the instance: `list-templates`, 
 ## Recurring documents
 
 `create-recurring-document` creates a plan (name, `interval_months`, `timing` `advance` or `arrears`, `start_on`, optional `end_on`) with a hidden template: a new one (`type`, optional `customer_id`) or a copy of `from_document_id`. The template is a document like any other: read and fill it with `get-document` and `update-document` using `template_document_id` from the answer. Texts, group titles, position names and descriptions may contain `{month}`, `{year}` and `{period}`; each generated draft replaces them with its service period. The scheduler generates the drafts on the run dates; `generate-recurring-document` generates the next one right away. `update-recurring-document` changes the plan (start, interval and timing only until the first draft) and pauses it with `paused: true`. Generated drafts are finalized like any other with `finalize-document`. See [REST API → Recurring documents](/en/api#recurring-documents) for the same plans over HTTP.
+
+## Email
+
+`send-document` mails a finalized quote, order confirmation, invoice or cancellation – a real email to the customer, so it is the only tool marked as reaching outside openbill (`openWorldHint`). The token needs `documents:send` besides `mcp` (otherwise `missing_ability`). Arguments: `id`, optional `to` (1 to 10 addresses), `subject` and `body` (this mail only), `bcc_self`. `to` may only hold the email of the document's customer, of one of its contacts or the reply-to address (`recipient_not_allowed` otherwise): to write to a new address, add it as a contact with `update-customer` first. The mail is queued; `list-mails` (filters `status`, `kind`, `document_id`, `customer_id`, `date_from`, `date_to`, `q`) shows whether it went out, with every failed attempt and its error. See [Email](/en/email) for the log and troubleshooting.
 
 ## Answers and errors
 

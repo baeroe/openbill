@@ -136,6 +136,34 @@ it('runs the Laravel scheduler as an s6 service next to nginx and php-fpm, and i
         ->and($daemons->firstWhere('name', 'scheduler')['command'] ?? null)->toBe('php artisan schedule:work');
 });
 
+it('runs the queue worker (mails) as an s6 service and in DDEV, with the database queue in the image', function () {
+    $service = 'docker/s6-overlay/s6-rc.d/queue';
+    $run = dockerRepoFile("{$service}/run");
+    $daemons = collect(Yaml::parse(dockerRepoFile('.ddev/config.yaml'))['web_extra_daemons'] ?? []);
+
+    expect(trim(dockerRepoFile("{$service}/type")))->toBe('longrun')
+        ->and(is_file(base_path("{$service}/dependencies.d/base")))->toBeTrue()
+        ->and(is_file(base_path('docker/s6-overlay/user-bundles.d/user/contents.d/queue')))->toBeTrue()
+        ->and(is_executable(base_path("{$service}/run")))->toBeTrue()
+        ->and($run)->toStartWith('#!/command/execlineb -P')
+        ->and($run)->toContain('with-contenv')
+        ->and($run)->toContain('php artisan queue:work --no-interaction --tries=3 --max-time=3600')
+        ->and(dockerRepoFile('Dockerfile'))->toContain('QUEUE_CONNECTION=database')
+        ->and(dockerRepoFile('Dockerfile'))->not->toContain('QUEUE_CONNECTION=sync')
+        ->and($daemons->firstWhere('name', 'queue')['command'] ?? null)->toBe('php artisan queue:work');
+});
+
+it('passes the mail settings through both compose files, log unless set', function () {
+    $env = dockerCompose()['services']['openbill']['environment'];
+
+    expect($env['MAIL_MAILER'])->toBe('${MAIL_MAILER:-log}')
+        ->and(dockerStandalone()['x-openbill']['MAIL_MAILER'])->toBe('log');
+    foreach (['MAIL_HOST', 'MAIL_PORT', 'MAIL_SCHEME', 'MAIL_USERNAME', 'MAIL_PASSWORD', 'MAIL_FROM_ADDRESS', 'MAIL_FROM_NAME'] as $name) {
+        expect($env[$name] ?? null)->toStartWith('${'.$name.':-')
+            ->and(dockerRepoFile('docker-compose.standalone.yml'))->toContain("# {$name}: ");
+    }
+});
+
 it('has an entrypoint script a POSIX shell accepts', function () {
     $process = new Process(['sh', '-n', base_path('docker/entrypoint.d/99-openbill.sh')]);
     $process->run();
@@ -200,7 +228,8 @@ it('documents every variable of the compose file in .env.docker.example', functi
     $example = dockerRepoFile('.env.docker.example');
     $names = array_values(array_unique($m[1]));
 
-    expect($names)->toEqualCanonicalizing(['OPENBILL_IMAGE', 'OPENBILL_BIND', 'OPENBILL_PORT', 'TRUSTED_PROXIES', 'APP_KEY', 'APP_URL', 'ADMIN_EMAIL', 'ADMIN_PASSWORD', 'DB_PASSWORD', 'DB_ROOT_PASSWORD']);
+    expect($names)->toEqualCanonicalizing(['OPENBILL_IMAGE', 'OPENBILL_BIND', 'OPENBILL_PORT', 'TRUSTED_PROXIES', 'APP_KEY', 'APP_URL', 'ADMIN_EMAIL', 'ADMIN_PASSWORD', 'DB_PASSWORD', 'DB_ROOT_PASSWORD',
+        'MAIL_MAILER', 'MAIL_HOST', 'MAIL_PORT', 'MAIL_SCHEME', 'MAIL_USERNAME', 'MAIL_PASSWORD', 'MAIL_FROM_ADDRESS', 'MAIL_FROM_NAME']);
     foreach ($names as $name) {
         expect($example)->toMatch('/^#?\s*'.$name.'=/m');
     }
@@ -327,6 +356,7 @@ it('puts everything a user edits into one block at the top of the standalone fil
         'ADMIN_EMAIL' => 'admin@example.com',
         'ADMIN_PASSWORD' => 'change-me',
         'DB_PASSWORD' => 'change-me',
+        'MAIL_MAILER' => 'log',
     ])
         ->and(strpos($file, 'x-openbill:'))->toBeLessThan((int) strpos($file, 'services:'))
         ->and($file)->toContain('<<: *openbill-env', 'MARIADB_PASSWORD: *db-password')
@@ -348,9 +378,9 @@ it('runs the standalone stack like docker-compose.yml', function () {
         ->and($a['openbill']['ports'])->toBe(['7739:8080'])
         ->and($standalone['networks'])->toBe($compose['networks'])
         ->and($standalone['volumes'])->toBe($compose['volumes'])
-        ->and(array_diff_key($a['openbill']['environment'], ['APP_URL' => 1, 'ADMIN_EMAIL' => 1, 'ADMIN_PASSWORD' => 1, 'DB_PASSWORD' => 1]))
+        ->and(array_diff_key($a['openbill']['environment'], ['APP_URL' => 1, 'ADMIN_EMAIL' => 1, 'ADMIN_PASSWORD' => 1, 'DB_PASSWORD' => 1, 'MAIL_MAILER' => 1]))
         ->toBe(array_filter(
-            array_diff_key($b['openbill']['environment'], ['APP_URL' => 1, 'ADMIN_EMAIL' => 1, 'ADMIN_PASSWORD' => 1, 'DB_PASSWORD' => 1]),
+            array_diff_key($b['openbill']['environment'], ['APP_URL' => 1, 'ADMIN_EMAIL' => 1, 'ADMIN_PASSWORD' => 1, 'DB_PASSWORD' => 1, 'MAIL_MAILER' => 1]),
             fn (string $value): bool => ! str_contains($value, '${'),
         ));
 

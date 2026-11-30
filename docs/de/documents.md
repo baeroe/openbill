@@ -28,7 +28,7 @@ Beträge und Mengen sind exakte Dezimalzahlen. Über die API werden sie als Text
 
 ## Mailtext
 
-Angebote, Auftragsbestätigungen, Rechnungen und Stornos tragen **Betreff** und **Text** der E-Mail, mit der sie verschickt werden (den Versand selbst bringt eine spätere Version; der Text lässt sich schon vorbereiten und prüfen). Ein neuer Entwurf übernimmt die Vorgaben seines Dokumenttyps: das Betreff-Feld und den Textbaustein der Art *E-Mail* (siehe [Einstellungen](/de/settings#dokumenttypen)). Duplizieren kopiert den Mailtext, Umwandeln (z. B. Angebot → Auftragsbestätigung) startet mit den Vorgaben des neuen Typs, und [wiederkehrende Dokumente](/de/recurring-documents#platzhalter) ersetzen darin `{month}`, `{year}` und `{period}`. Wie alles andere ist der Mailtext nach dem Abschließen gesperrt.
+Angebote, Auftragsbestätigungen, Rechnungen und Stornos tragen **Betreff** und **Text** der E-Mail, mit der sie verschickt werden (Versand: siehe [E-Mail](/de/email)). Ein neuer Entwurf übernimmt die Vorgaben seines Dokumenttyps: das Betreff-Feld und den Textbaustein der Art *E-Mail* (siehe [Einstellungen](/de/settings#dokumenttypen)). Duplizieren kopiert den Mailtext, Umwandeln (z. B. Angebot → Auftragsbestätigung) startet mit den Vorgaben des neuen Typs, und [wiederkehrende Dokumente](/de/recurring-documents#platzhalter) ersetzen darin `{month}`, `{year}` und `{period}`. Wie alles andere ist der Mailtext nach dem Abschließen gesperrt.
 
 Hat ein Dokument keinen eigenen Betreff oder Text, gilt die Vorgabe seines Dokumenttyps, ohne sie ein mitgelieferter Text in der Dokumentsprache: Anrede mit dem Namen des Ansprechpartners, Nummer, bei Rechnungen Betrag und Fälligkeit, Gruß mit dem Namen deiner Organisation.
 
@@ -50,7 +50,7 @@ Viele Grüße
 ```
 :::
 
-`GET /api/documents/{id}/mail-preview` zeigt die gerenderte Mail und Liquid-Fehler mit Feld und Zeile (siehe [REST-API](/de/api#vorschau)). Textdokumente werden nie verschickt und haben keinen Mailtext.
+`GET /api/documents/{id}/mail-preview` zeigt die gerenderte Mail und Liquid-Fehler mit Feld und Zeile (siehe [REST-API](/de/api#vorschau)); `POST /api/documents/{id}/send` verschickt ein abgeschlossenes Dokument, ein Liquid-Fehler antwortet dann mit `422` mit Feld und Zeile. Textdokumente werden nie verschickt und haben keinen Mailtext.
 
 ## Textdokumente
 

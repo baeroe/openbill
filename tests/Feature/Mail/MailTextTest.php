@@ -38,11 +38,6 @@ function mailDefaults(DocumentType $type, string $subject, string $body): TextBl
     return $block;
 }
 
-function mailConfigured(): void
-{
-    config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => 'mailpit', 'mail.from.address' => 'billing@example.com']);
-}
-
 it('starts a new draft with the mail defaults of its document type', function () {
     mailDefaults(DocumentType::Invoice, 'Invoice {{ document.number }}', 'Hello {{ contact.full_name }}');
 
@@ -203,8 +198,8 @@ describe('GET /api/documents/{id}/mail-preview', function () {
             ->assertJsonPath('attachments', [['filename' => "{$finalized->number}.pdf", 'kind' => 'pdf']])
             ->assertJsonPath('subject', "Invoice {$finalized->number} from Studio Nordlicht")
             ->assertJsonPath('errors', [])
-            ->assertJsonPath('can_send', false)
-            ->assertJsonPath('reason', 'sending_not_available');
+            ->assertJsonPath('can_send', true)
+            ->assertJsonPath('reason', null);
 
         config(['mail.default' => 'array']);
         $this->getJson("/api/documents/{$finalized->id}/mail-preview")->assertJsonPath('reason', 'mail_not_configured');

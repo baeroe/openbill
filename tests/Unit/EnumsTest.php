@@ -9,6 +9,8 @@ use App\Enums\DocumentType;
 use App\Enums\EventAction;
 use App\Enums\FieldScope;
 use App\Enums\FieldType;
+use App\Enums\MailKind;
+use App\Enums\MailStatus;
 use App\Enums\PositionKind;
 use App\Enums\RecurringTiming;
 use App\Enums\RenderPart;
@@ -34,10 +36,12 @@ it('uses the exact values from the spec', function (string $enum, array $values)
     'taxation modes' => [TaxationMode::class, ['regular', 'small_business']],
     'tax treatments' => [TaxTreatment::class, ['domestic', 'eu_reverse_charge', 'third_country']],
     'profiles' => [ComplianceProfile::class, ['basic', 'en16931']],
-    'token abilities' => [TokenAbility::class, ['api:read', 'api:write', 'mcp', 'templates:render', 'templates:write']],
+    'token abilities' => [TokenAbility::class, ['api:read', 'api:write', 'mcp', 'templates:render', 'templates:write', 'documents:send']],
     'text block kinds' => [TextBlockKind::class, ['intro', 'closing', 'payment', 'note', 'clause', 'mail']],
+    'mail kinds' => [MailKind::class, ['document', 'test']],
+    'mail status' => [MailStatus::class, ['queued', 'sent', 'failed']],
     'actor types' => [ActorType::class, ['user', 'token', 'system']],
-    'event actions' => [EventAction::class, ['created', 'updated', 'finalized', 'status_changed', 'converted', 'converted_from', 'cancelled', 'duplicated', 'generated', 'deleted']],
+    'event actions' => [EventAction::class, ['created', 'updated', 'finalized', 'status_changed', 'converted', 'converted_from', 'cancelled', 'duplicated', 'generated', 'deleted', 'sent', 'send_failed']],
     'recurring timings' => [RecurringTiming::class, ['advance', 'arrears']],
     'file kinds' => [DocumentFileKind::class, ['pdf', 'xml']],
     'render parts' => [RenderPart::class, ['header', 'body', 'footer', 'css', 'manifest', 'intro', 'closing']],

@@ -40,7 +40,7 @@ Ohne Einstellungsseite legt der Artisan-Befehl aus [REST-API → Anmeldung](/de/
 
 Nur ein Token mit der Fähigkeit `mcp` kommt hinein. Ohne Token oder mit einem widerrufenen oder abgelaufenen antwortet der Server mit `401`, ein Token ohne `mcp` bekommt `403`. Die Anmeldung im Browser gilt für `/mcp` nicht. Ein `mcp`-Token erreicht keinen REST-Endpunkt – gib einem Token mehrere Fähigkeiten, wenn ein Skript beides braucht.
 
-Ein `mcp`-Token darf alles, was die Tools anbieten, auch Dokumente abschließen und Rechnungen als bezahlt markieren, im Namen der Person, die ihn angelegt hat. Tools, die Daten ändern oder abschließen, sind als destruktiv markiert (`destructiveHint`), lesende als read-only, damit Clients vor dem Ausführen nachfragen können; die Server-Anweisungen sagen Agenten außerdem, vor Abschließen, Stornieren und „bezahlt“ nachzufragen.
+Ein `mcp`-Token darf alles, was die Tools anbieten, außer E-Mails versenden, auch Dokumente abschließen und Rechnungen als bezahlt markieren, im Namen der Person, die ihn angelegt hat. Tools, die Daten ändern oder abschließen, sind als destruktiv markiert (`destructiveHint`), lesende als read-only, damit Clients vor dem Ausführen nachfragen können; die Server-Anweisungen sagen Agenten außerdem, vor Abschließen, Stornieren und „bezahlt“ nachzufragen.
 
 ## Tools
 
@@ -49,13 +49,15 @@ Ein `mcp`-Token darf alles, was die Tools anbieten, auch Dokumente abschließen 
 | `get-overview` | Kennzahlen (offen, überfällig, Angebote, bezahlt; Rechnungen zählen mit dem, was nach Teilstornos übrig ist), Dokumente, die Aufmerksamkeit brauchen, zuletzt bearbeitete |
 | `list-customers`, `get-customer` | Kunden mit Ansprechpartnern; Suche und Seiten |
 | `create-customer`, `update-customer` | Kunden anlegen oder ändern; `contacts` ist die vollständige Liste |
-| `list-documents`, `get-document` | Dokumente in Kurzform mit Filtern; ein Dokument vollständig mit Summen und offenen Prüfpunkten (abgeschlossene öffentliche Texte auch mit `public_url`) |
+| `list-documents`, `get-document` | Dokumente in Kurzform mit Filtern; ein Dokument vollständig mit Summen und offenen Prüfpunkten (abgeschlossene öffentliche Texte auch mit `public_url`; `last_sent_at` und seine `mails` in Kurzform) |
 | `create-document`, `update-document` | Entwurf anlegen (Angebot, Auftragsbestätigung, Rechnung, Text) oder ändern; Textdokumente nehmen `title`, `body` (Markdown), `slug` und `is_public` statt Gruppen, Angebote und Auftragsbestätigungen `attachments` (Kurznamen abgeschlossener Textdokumente); `groups` ersetzt alle Gruppen und Positionen, eine Position kann einen Rabatt haben (`discount_type` `percent` oder `amount`, `discount_value`); alle Typen außer Text nehmen den Mailtext `mail_subject` und `mail_body` |
 | `duplicate-document` | Dokument in einen neuen Entwurf kopieren |
 | `finalize-document` | Prüfen, Nummer vergeben, PDF (und E-Rechnungs-XML) archivieren – nicht umkehrbar |
 | `set-document-status` | Angenommen, abgelehnt, erledigt, bezahlt, zurück auf offen |
 | `convert-document` | Angenommenes Angebot in Auftragsbestätigung oder Rechnung, Auftragsbestätigung in Rechnung |
 | `cancel-invoice` | Storno-Entwurf einer offenen oder bezahlten Rechnung (für ein Teilstorno Positionen verringern) |
+| `send-document` | Ein abgeschlossenes Dokument an den Kunden mailen (braucht `documents:send`, siehe [unten](#e-mail)) |
+| `list-mails` | Das E-Mail-Log: Status, Empfänger, jeder gescheiterte Versuch mit Fehler, Message-ID, Antwort des Mailservers |
 | `get-document-pdf-url` | Signierte Links zum PDF (und zum XML einer E-Rechnung), 15 Minuten, ohne Token; ein abgeschlossenes Angebot nennt auch die Links seiner eingefrorenen Anlagen |
 | `list-field-definitions`, `save-field-definition` | Eigene Felder auflisten, anlegen, ändern |
 | `list-templates`, `get-template`, `update-template` | Templates mit Liquid- und CSS-Quellen; mitgelieferte sind schreibgeschützt |
@@ -80,6 +82,10 @@ Ein Agent kann ein Template direkt in der Instanz gestalten oder ändern: `list-
 ## Wiederkehrende Dokumente
 
 `create-recurring-document` legt einen Plan an (Name, `interval_months`, `timing` `advance` = vorschüssig oder `arrears` = nachträglich, `start_on`, optional `end_on`), mit einer ausgeblendeten Vorlage: neu (`type`, optional `customer_id`) oder als Kopie von `from_document_id`. Die Vorlage ist ein Dokument wie jedes andere: lesen und füllen mit `get-document` und `update-document` über `template_document_id` aus der Antwort. Texte, Gruppentitel, Positionsnamen und -beschreibungen dürfen `{month}`, `{year}` und `{period}` enthalten; jeder erzeugte Entwurf ersetzt sie durch seinen Leistungszeitraum. Der Scheduler erzeugt die Entwürfe an den Terminen; `generate-recurring-document` erzeugt den nächsten sofort. `update-recurring-document` ändert den Plan (Start, Intervall und Zeitpunkt nur bis zum ersten Entwurf) und pausiert ihn mit `paused: true`. Erzeugte Entwürfe schließt man wie jeden anderen mit `finalize-document` ab. Dieselben Pläne über HTTP: [REST-API](/de/api).
+
+## E-Mail
+
+`send-document` verschickt ein abgeschlossenes Angebot, eine Auftragsbestätigung, Rechnung oder Stornorechnung – eine echte E-Mail an den Kunden, deshalb das einzige Tool, das als nach außen wirkend markiert ist (`openWorldHint`). Der Token braucht neben `mcp` die Fähigkeit `documents:send` (sonst `missing_ability`). Argumente: `id`, optional `to` (1 bis 10 Adressen), `subject` und `body` (nur für diese E-Mail), `bcc_self`. `to` darf nur die E-Mail-Adresse des Kunden des Dokuments, eines seiner Kontakte oder die Antwortadresse enthalten (sonst `recipient_not_allowed`): Für eine neue Adresse lege sie zuerst mit `update-customer` als Kontakt an. Die E-Mail wird eingereiht; `list-mails` (Filter `status`, `kind`, `document_id`, `customer_id`, `date_from`, `date_to`, `q`) zeigt, ob sie rausging, mit jedem gescheiterten Versuch und seinem Fehler. Log und Fehlersuche: [E-Mail](/de/email).
 
 ## Antworten und Fehler
 

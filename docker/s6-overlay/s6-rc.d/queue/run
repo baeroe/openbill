@@ -1,0 +1,6 @@
+#!/command/execlineb -P
+# Queue worker (mails: App\Jobs\SendMail). s6 restarts it after --max-time, so a new image or changed code is
+# picked up within the hour. Starts after /etc/entrypoint.d like the scheduler. Runs as the container user www-data.
+with-contenv
+cd /var/www/html
+php artisan queue:work --no-interaction --tries=3 --max-time=3600

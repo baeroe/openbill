@@ -24,4 +24,16 @@ final class ArchiveCorruptedException extends RuntimeException
     {
         return new self("Finalized document {$document->id} has no archived {$kind->value} file.");
     }
+
+    /** The stored .eml of a mail is missing or no longer matches its SHA-256. */
+    public static function mail(string $mailId): self
+    {
+        return new self("The .eml of mail {$mailId} is missing or does not match its SHA-256.");
+    }
+
+    /** A frozen mail attachment has no archived file with its SHA-256 any more. */
+    public static function missingAttachment(string $filename): self
+    {
+        return new self("No archived file matches the frozen attachment {$filename}.");
+    }
 }

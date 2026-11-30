@@ -37,19 +37,20 @@ final class PreviewMail
         }
 
         $replyTo = MailSettings::replyTo();
+        $reason = match (true) {
+            ! MailSettings::configured() => 'mail_not_configured',
+            $replyTo === '' => 'mail_reply_to_missing',
+            $mail->errors !== [] => 'mail_render_failed',
+            default => null,
+        };
 
         return [
             ...$preview,
             'to' => self::recipients($document),
             'reply_to' => $replyTo === '' ? null : $replyTo,
             'attachments' => array_map(fn (array $file): array => ['filename' => $file['filename'], 'kind' => $file['kind']], MailAttachments::of($document)),
-            'reason' => match (true) {
-                ! MailSettings::configured() => 'mail_not_configured',
-                $replyTo === '' => 'mail_reply_to_missing',
-                $mail->errors !== [] => 'mail_render_failed',
-                // shortcut: sending arrives with OPBI-21 (2/4), which turns this into can_send true
-                default => 'sending_not_available',
-            },
+            'can_send' => $reason === null,
+            'reason' => $reason,
         ];
     }
 

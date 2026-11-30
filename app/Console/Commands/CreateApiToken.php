@@ -13,7 +13,7 @@ class CreateApiToken extends Command
     protected $signature = 'app:create-token
         {email : Email of the user the token acts for}
         {--name=cli : Name shown in the token list}
-        {--ability=* : api:read, api:write, mcp, templates:render, templates:write (default api:read)}
+        {--ability=* : api:read, api:write, mcp, documents:send, templates:render, templates:write (default api:read)}
         {--template= : Template id, required with templates:write}';
 
     protected $description = 'Create an API token and print it once';

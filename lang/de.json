@@ -1259,5 +1259,16 @@
     "mail.default.invoice.body": "{% if contact.full_name != blank %}Guten Tag {{ contact.full_name }},{% else %}Guten Tag,{% endif %}\n\nanbei erhalten Sie unsere Rechnung {{ document.number }} über {{ document.gross_total | money }}.{% if document.due_date != blank %} Bitte zahlen Sie bis zum {{ document.due_date | date }}.{% endif %}\n\nViele Grüße\n{{ org.name }}",
     "mail.default.cancellation.subject": "Stornorechnung {{ document.number }} von {{ org.name }}",
     "mail.default.cancellation.body": "{% if contact.full_name != blank %}Guten Tag {{ contact.full_name }},{% else %}Guten Tag,{% endif %}\n\nanbei erhalten Sie die Stornorechnung {{ document.number }}{% if document.source_number != blank %} zur Rechnung {{ document.source_number }}{% endif %}.\n\nViele Grüße\n{{ org.name }}",
-    "mail.render_failed": "Betreff oder Text der E-Mail enthält einen Fehler."
+    "mail.render_failed": "Betreff oder Text der E-Mail enthält einen Fehler.",
+    "errors.document_not_finalized": "Nur abgeschlossene Dokumente lassen sich versenden.",
+    "errors.mail_not_configured": "Der Mailversand ist nicht eingerichtet (MAIL_MAILER, MAIL_HOST, MAIL_FROM_ADDRESS).",
+    "errors.mail_reply_to_missing": "Die Organisation hat weder eine Antwortadresse noch eine E-Mail-Adresse.",
+    "errors.mail_not_failed": "Nur fehlgeschlagene E-Mails lassen sich erneut senden.",
+    "errors.recipient_not_allowed": "Ein Token darf nur an die E-Mail-Adresse des Kunden, eines seiner Kontakte oder an die Antwortadresse senden. Legen Sie die Adresse zuerst als Kontakt an.",
+    "errors.mail_send_failed": "Die E-Mail konnte nicht gesendet werden: :error",
+    "mail.test.subject": "Testmail von openbill",
+    "mail.test.body": "Diese Testmail von :org ist angekommen: openbill kann E-Mails senden.\n\nMailserver: :mailer\nAbsender: :from",
+    "errors.no_eml": "Zu dieser E-Mail ist keine .eml abgelegt (nicht gesendet, oder das Ablegen ist gescheitert).",
+    "overview.mail_failed": "E-Mail fehlgeschlagen, gesendet :when",
+    "overview.mail_stuck": "E-Mail hängt in der Warteschlange, gesendet :when"
 }

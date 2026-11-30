@@ -11,7 +11,7 @@ const description = 'Open, self-hosted quotes and invoices with custom fields, L
 
 // every page exists in docs/en and docs/de under the same file name (tests/Unit/DocsTest.php)
 const hosting = ['setup', 'reverse-proxy', 'backup', 'upgrading'];
-const pages = ['documents', 'text-documents', 'recurring-documents', 'custom-fields', 'templates', 'template-toolkit', 'e-invoice', 'settings', 'api', 'mcp', 'development'];
+const pages = ['documents', 'text-documents', 'recurring-documents', 'custom-fields', 'templates', 'template-toolkit', 'e-invoice', 'email', 'settings', 'api', 'mcp', 'development'];
 
 const sidebar = (prefix: string, t: Record<string, string>): DefaultTheme.SidebarItem[] => [
     { text: t.hosting, items: hosting.map((p) => ({ text: t[p], link: `${prefix}/${p}` })) },
@@ -38,6 +38,7 @@ const en: Record<string, string> = {
     templates: 'Templates',
     'template-toolkit': 'Template toolkit',
     'e-invoice': 'E-invoices',
+    email: 'Email',
     api: 'REST API',
     mcp: 'MCP',
     development: 'Development',
@@ -61,6 +62,7 @@ const de: Record<string, string> = {
     templates: 'Templates',
     'template-toolkit': 'Template-Toolkit',
     'e-invoice': 'E-Rechnung',
+    email: 'E-Mail',
     api: 'REST-API',
     mcp: 'MCP',
     development: 'Entwicklung',

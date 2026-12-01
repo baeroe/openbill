@@ -22,9 +22,9 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 CACHE="$ROOT/storage/framework/testing/einvoice-validator"
 JAVA_IMAGE=eclipse-temurin:21-jre-noble@sha256:000fd431958bc81a24abe1e8e5f0f0fd3ae365a594bd50aadb20696805f9408c
 
-EN16931_VERSION=1.3.16
+EN16931_VERSION=1.3.17
 EN16931_URL="https://github.com/ConnectingEurope/eInvoicing-EN16931/releases/download/validation-${EN16931_VERSION}/en16931-cii-${EN16931_VERSION}.zip"
-EN16931_SHA256=1cd53cb8a84d38aedc82c0caede217da983a7934dd663f793a092fd66443c561
+EN16931_SHA256=e5f3235824b6b38454b1d54cf3f14e01efb5b33971fbefc4e64997d0ef619e89
 SAXON_URL=https://repo1.maven.org/maven2/net/sf/saxon/Saxon-HE/12.5/Saxon-HE-12.5.jar
 SAXON_SHA256=98c3a91e6e5aaf9b3e2b37601e04b214a6e67098493cdd8232fcb705fddcb674
 XMLRESOLVER_URL=https://repo1.maven.org/maven2/org/xmlresolver/xmlresolver/5.2.2/xmlresolver-5.2.2.jar

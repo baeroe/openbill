@@ -11,7 +11,7 @@
         "brick/math": "^1.0",
         "chillerlan/php-qrcode": "^5.0",
         "gotenberg/gotenberg-php": "^2.25",
-        "horstoeko/zugferd": "^1.0.132",
+        "horstoeko/zugferd": "^1.0.135",
         "inertiajs/inertia-laravel": "^3.5",
         "keepsuit/liquid": "^0.12",
         "laravel/framework": "^13.17",

@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\ComplianceProfile;
 use App\Models\Contact;
 use App\Models\Customer;
 use App\Models\Document;
@@ -17,12 +16,32 @@ it('ships the base master data with a fresh database', function () {
     expect(Organization::query()->count())->toBe(1)
         ->and(Organization::current()->locale)->toBe('en')
         ->and(DocumentTypeSetting::query()->orderBy('type')->pluck('type')->all())->toBe(['cancellation', 'confirmation', 'invoice', 'offer', 'text'])
-        ->and(DocumentTypeSetting::query()->findOrFail('invoice')->profile)->toBe(ComplianceProfile::Basic)
         ->and(DocumentTypeSetting::query()->findOrFail('invoice')->payment_term_days)->toBe(14)
         ->and(NumberSequence::query()->whereNull('year')->orderBy('doc_type')->pluck('pattern')->all())
         ->toBe(['CN-{YYYY}-{0000}', 'OC-{YYYY}-{0000}', 'C-{0000}', 'INV-{YYYY}-{0000}', 'Q-{YYYY}-{0000}', 'T-{YYYY}-{0000}'])
         ->and(TaxRate::query()->orderBy('sort')->pluck('percent')->all())->toBe(['19.00', '7.00', '0.00'])
         ->and(Unit::query()->orderBy('sort')->pluck('code')->all())->toBe(['HUR', 'DAY', 'H87', 'LS', 'KMT', 'MON']);
+});
+
+it('switches invoices and cancellations to the e-invoice profile only while there is no document', function () {
+    $migration = require database_path('migrations/2026_12_01_100000_default_einvoice_profile.php');
+    $profiles = fn (): array => DocumentTypeSetting::query()->orderBy('type')->pluck('profile', 'type')->map->value->all();
+
+    // the suite starts on `basic` like the base data migration (Pest.php), without any document: a new installation
+    $migration->up();
+    expect($profiles())->toBe(['cancellation' => 'en16931', 'confirmation' => 'basic', 'invoice' => 'en16931', 'offer' => 'basic', 'text' => 'basic']);
+
+    // an installation with documents keeps its profiles
+    basicProfile();
+    Document::factory()->create();
+    $migration->up();
+    expect(array_values(array_unique($profiles())))->toBe(['basic']);
+
+    // a profile already changed stays as it is
+    Document::query()->delete();
+    DocumentTypeSetting::query()->whereKey('invoice')->update(['profile' => 'en16931']);
+    $migration->up();
+    expect($profiles())->toBe(['cancellation' => 'en16931', 'confirmation' => 'basic', 'invoice' => 'en16931', 'offer' => 'basic', 'text' => 'basic']);
 });
 
 it('uses ULIDs and casts amounts to strings', function () {

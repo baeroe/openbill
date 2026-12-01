@@ -10,6 +10,22 @@ openbill helps you write invoices that meet EN 16931 and checks what it can, but
 
 The compliance profile is set per document type: `basic` or `en16931`. The e-invoice profile can only be chosen for invoices and cancellations. With `en16931`, finalizing checks everything an e-invoice needs (see [compliance profiles](/en/documents#compliance-profiles)) and stops with a list of what is missing.
 
+New installations (since 0.7.0) start invoices and cancellations on `en16931`; quotes and order confirmations stay on `basic`. Installations that already existed keep the profile they had: check it under **Settings → Document types**. As long as invoices or cancellations are on `basic`, that page shows a note about the obligation below.
+
+## Mandatory e-invoicing in Germany {#mandatory}
+
+For sales between businesses in Germany (B2B, domestic), e-invoices become mandatory in steps ([§ 27 (38) UStG](https://www.gesetze-im-internet.de/ustg_1980/__27.html)):
+
+| From | Who has to issue e-invoices |
+| --- | --- |
+| 1 Jan 2025 | nobody yet, but every business has to be able to **receive** them |
+| 1 Jan 2027 | businesses with a total turnover of **more than €800,000** in the previous year |
+| 1 Jan 2028 | **all** businesses |
+
+Small businesses (§ 19 UStG) are exempt ([§ 34a UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__34a.html)), and so are invoices to consumers. Until the date that applies to you, a PDF without XML is still allowed. What applies to your business (turnover, exceptions such as small-amount invoices) is a question for your tax advisor; this section is no legal advice.
+
+If the obligation applies to you, switch invoices and cancellations to `en16931` and complete the organization data the profile asks for.
+
 ## What finalizing does
 
 For an invoice or cancellation with the profile `en16931` openbill, in the same step that assigns the number,

@@ -9,6 +9,7 @@ use App\Enums\MailStatus;
 use App\Mcp\Servers\OpenbillServer;
 use App\Models\Customer;
 use App\Models\Document;
+use App\Models\DocumentTypeSetting;
 use App\Models\Organization;
 use App\Models\SentMail;
 use App\Models\TaxRate;
@@ -29,15 +30,17 @@ use Tests\TestCase;
  * Feature tests boot Laravel and run against the MariaDB database `testing`.
  * Unit tests are plain PHP (domain, architecture, file consistency) and don't boot the app.
  * Gotenberg is faked and the archive/local disks are fake disks (`Tests\FeatureTestCase`).
+ * Both database suites start every document type on `basic` (see basicProfile()); tests of the
+ * e-invoice profile switch it on themselves, the default of new installations is tested in SchemaTest.
  */
-pest()->extend(FeatureTestCase::class)->use(RefreshDatabase::class)->in('Feature');
+pest()->extend(FeatureTestCase::class)->use(RefreshDatabase::class)->beforeEach(fn () => basicProfile())->in('Feature');
 
 /*
  * Integration tests need committed data (other processes and connections must see it), so they
  * migrate per test instead of wrapping it in a transaction. DatabaseMigrations resets
  * RefreshDatabaseState afterwards, so later Feature tests migrate again.
  */
-pest()->extend(TestCase::class)->use(DatabaseMigrations::class)->in('Integration');
+pest()->extend(TestCase::class)->use(DatabaseMigrations::class)->beforeEach(fn () => basicProfile())->in('Integration');
 
 function systemActor(): Actor
 {
@@ -105,6 +108,12 @@ function draft(DocumentType $type = DocumentType::Invoice, array $positions = []
         'groups' => [['title' => null, 'positions' => $positions === [] ? [itemRow()] : $positions]],
         ...$input,
     ]);
+}
+
+/** Every document type on `basic`, as installations before 0.7.0 have it (new ones start invoices and cancellations on `en16931`). */
+function basicProfile(): void
+{
+    DocumentTypeSetting::query()->update(['profile' => 'basic']);
 }
 
 /** Organization data the EN 16931 profile requires (fictional). */

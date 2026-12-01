@@ -10,6 +10,22 @@ openbill hilft dir, Rechnungen nach EN 16931 zu schreiben, und prüft, was es pr
 
 Das Prüfprofil wird je Dokumenttyp eingestellt: `basic` oder `en16931`. Das E-Rechnungsprofil gibt es nur für Rechnungen und Stornos. Mit `en16931` prüft das Abschließen alles, was eine E-Rechnung braucht (siehe [Prüfprofile](/de/documents#prufprofile)), und bricht mit einer Liste der fehlenden Angaben ab.
 
+Neue Installationen (ab 0.7.0) starten Rechnungen und Stornos mit `en16931`; Angebote und Auftragsbestätigungen bleiben bei `basic`. Installationen, die es schon gab, behalten ihr Profil: Prüfe es unter **Einstellungen → Dokumenttypen**. Solange Rechnungen oder Stornos auf `basic` stehen, zeigt die Seite einen Hinweis auf die Pflicht unten.
+
+## E-Rechnungspflicht in Deutschland {#mandatory}
+
+Bei Umsätzen zwischen Unternehmen im Inland (B2B) wird die E-Rechnung schrittweise Pflicht ([§ 27 Abs. 38 UStG](https://www.gesetze-im-internet.de/ustg_1980/__27.html)):
+
+| Ab | Wer E-Rechnungen ausstellen muss |
+| --- | --- |
+| 01.01.2025 | noch niemand, aber jedes Unternehmen muss sie **empfangen** können |
+| 01.01.2027 | Unternehmen mit **mehr als 800.000 €** Gesamtumsatz im Vorjahr |
+| 01.01.2028 | **alle** Unternehmen |
+
+Kleinunternehmer (§ 19 UStG) sind ausgenommen ([§ 34a UStDV](https://www.gesetze-im-internet.de/ustdv_1980/__34a.html)), ebenso Rechnungen an Privatpersonen. Bis zum Stichtag, der für dich gilt, ist ein PDF ohne XML noch erlaubt. Was für dein Unternehmen gilt (Umsatz, Ausnahmen wie Kleinbetragsrechnungen), klärt deine Steuerberatung; dieser Abschnitt ist keine Rechtsberatung.
+
+Gilt die Pflicht für dich, stell Rechnungen und Stornos auf `en16931` um und ergänze die Angaben der Organisation, die das Profil verlangt.
+
 ## Was beim Abschließen passiert
 
 Bei einer Rechnung oder einem Storno mit Profil `en16931` erledigt openbill im selben Schritt, der die Nummer vergibt:

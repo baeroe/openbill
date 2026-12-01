@@ -1,17 +1,18 @@
-import { ListPlus } from 'lucide-react';
+import { ListPlus, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { useFieldDefinitions } from '@/api/fields';
 import { useTextBlocks } from '@/api/master-data';
 import { saveDocumentType, useDocumentTypes, useNumberPreview, type DocumentTypeInput, type DocumentTypeSetting } from '@/api/settings';
 import { useTemplates } from '@/api/templates';
 import { DOCUMENT_TYPES, type ComplianceProfile, type DocumentType } from '@/api/types';
-import { Badge, ButtonLink, CardHead, ErrorState, Select, Skeleton, Tabs, TextInput, cx } from '@/components/ui';
+import { Badge, ButtonLink, CardHead, ErrorState, Notice, Select, Skeleton, Tabs, TextInput, cx } from '@/components/ui';
 import { SettingsCard } from './settings-card';
 import { AttachmentPicker } from '@/components/attachment-picker';
 import { ApiError, errorMessage } from '@/lib/api';
 import { useLeaveGuard } from '@/lib/hooks';
 import { path, t } from '@/lib/i18n';
 import { toast } from '@/lib/toast';
+import { eInvoiceDutyUrl, needsEInvoiceNotice } from './einvoice-duty';
 import { NumberingCard } from './numbering-card';
 import { SaveBar } from './save-bar';
 
@@ -22,6 +23,14 @@ export function DocumentTypeSettings() {
 
     return (
         <div className="grid gap-6">
+            {settings.data && needsEInvoiceNotice(settings.data) && (
+                <Notice tone="warn" icon={<TriangleAlert />}>
+                    <b>{t('settings.einvoice_duty_title')}</b> {t('settings.einvoice_duty_text')}{' '}
+                    <a href={eInvoiceDutyUrl()} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                        {t('settings.einvoice_duty_link')}
+                    </a>
+                </Notice>
+            )}
             <Tabs<DocumentType> label={t('settings.doc_type_label')} value={type} onChange={setType} items={DOCUMENT_TYPES.map((value) => ({ value, label: t(`document_type.${value}`) }))} />
             {settings.error ? (
                 <ErrorState error={settings.error} onRetry={() => void settings.mutate()} />
